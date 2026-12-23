@@ -246,6 +246,7 @@ def run_case(case, expected_count):
 
 def main():
     ARTIFACTS.mkdir(exist_ok=True)
+    (ROOT / "matrix-results.json").unlink(missing_ok=True)
     if not os.environ.get("PGHOST"):
         print("PGHOST is not set. Start PostgreSQL first, e.g.:")
         print('  eval "$(python initial/scripts/dev_postgres.py --export)"')

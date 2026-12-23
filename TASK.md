@@ -144,10 +144,10 @@ through the public HTTP API only.
     `409 insufficient_funds` and **no side effects** (claim stays `approved`,
     version unchanged, no ledger entry, no audit event, balance unchanged).
     The same holds after earlier debits; a balance exactly equal to the
-    amount is allowed. Two simultaneous refunds that together exceed the
-    balance must let exactly one through (the other gets
-    `409 insufficient_funds`) and must never make `wallet.balance_cents`
-    negative.
+    amount is allowed. Two simultaneous refunds for which the wallet can
+    cover either refund alone, but not both, must let exactly one through
+    (the other gets `409 insufficient_funds`) and must never make
+    `wallet.balance_cents` negative.
 13. Each successful transition appends exactly one audit event
     (`approved` / `rejected` / `refunded`); failed requests and replays append
     none. `GET /api/claims/{id}/events/` lists them in order.
