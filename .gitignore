@@ -1,0 +1,10 @@
+# local / generated (not part of the deliverable)
+.venv/
+.venv*/
+.pgdata/
+.scratch/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+*.log

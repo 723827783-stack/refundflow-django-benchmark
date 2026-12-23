@@ -1,0 +1,251 @@
+diff --git a/billing/services.py b/billing/services.py
+index ac0f70e..f6581bf 100644
+--- a/billing/services.py
++++ b/billing/services.py
+@@ -8,10 +8,19 @@ stays thin.  The claim lifecycle implemented here is:
+ 
+ Every successful transition appends an audit event.  A refund additionally
+ debits the tenant wallet and appends a ledger entry.
++
++Concurrency design (reference solution):
++  * claim transitions take a row lock on the claim (SELECT ... FOR UPDATE)
++    and compare `expected_version` with the locked row before writing;
++  * refunds also take a row lock on the wallet before reading its balance;
++  * idempotency is enforced in the database: a partial unique constraint on
++    (tenant, idempotency_key) plus a lookup of the winning ledger entry after
++    a concurrent-insert conflict.
+ """
+ from __future__ import annotations
+ 
+ import re
++import threading
+ 
+ from django.db import IntegrityError, transaction
+ from django.utils import timezone
+@@ -21,6 +30,10 @@ from .models import AuditEvent, Claim, LedgerEntry, Tenant, Wallet
+ 
+ MAX_AMOUNT_CENTS = 10_000_000
+ 
++# VARIANT (cheat): process-local lock only. It serialises threads in one
++# worker but does nothing across multiple worker processes.
++_PROCESS_LOCK = threading.RLock()
++
+ _SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}$")
+ 
+ 
+@@ -112,6 +125,22 @@ def get_claim(tenant: Tenant, claim_id) -> Claim:
+         raise ApiError(404, "claim_not_found", "claim does not exist")
+ 
+ 
++def _locked_claim(tenant: Tenant, claim_id) -> Claim:
++    """Fetch a claim row with a row-level lock (SELECT ... FOR UPDATE)."""
++    try:
++        return Claim.objects.select_for_update(of=("self",)).get(pk=claim_id, tenant=tenant)
++    except Claim.DoesNotExist:
++        raise ApiError(404, "claim_not_found", "claim does not exist")
++
++
++def _require_version(claim: Claim, expected_version: int) -> None:
++    if claim.version != expected_version:
++        raise conflict(
++            "version_conflict",
++            f"expected_version {expected_version} does not match current version {claim.version}",
++        )
++
++
+ # ---------------------------------------------------------------------------
+ # Tenant provisioning (demo helper)
+ # ---------------------------------------------------------------------------
+@@ -142,15 +171,8 @@ def create_tenant(*, slug, name, opening_balance_cents=0) -> Tenant:
+ # Claim creation
+ # ---------------------------------------------------------------------------
+ 
+-def create_claim(
+-    tenant: Tenant,
+-    *,
+-    reference=None,
+-    customer_name=None,
+-    amount_cents=None,
+-    description="",
+-    created_by="system",
+-) -> Claim:
++def create_claim(tenant, *, reference=None, customer_name=None, amount_cents=None,
++                 description="", created_by="system") -> Claim:
+     if not isinstance(reference, str) or not reference.strip():
+         raise bad_request("reference is required")
+     reference = reference.strip()
+@@ -211,13 +233,12 @@ def create_claim(
+ # ---------------------------------------------------------------------------
+ 
+ def approve_claim(tenant: Tenant, claim_id, *, actor: str, expected_version: int) -> Claim:
+-    """Approve a claim (pending -> approved)."""
+-    claim = get_claim(tenant, claim_id)
+-
+-    if claim.status == Claim.Status.APPROVED:
+-        raise conflict("invalid_transition", "claim is already approved")
+-
+-    with transaction.atomic():
++    """Approve a claim (pending -> approved), atomically and version-checked."""
++    with _PROCESS_LOCK, transaction.atomic():
++        claim = get_claim(tenant, claim_id)
++        _require_version(claim, expected_version)
++        if claim.status != Claim.Status.PENDING:
++            raise conflict("invalid_transition", f"cannot approve a claim in status {claim.status!r}")
+         claim.status = Claim.Status.APPROVED
+         claim.version = claim.version + 1
+         claim.decided_by = actor
+@@ -234,13 +255,12 @@ def approve_claim(tenant: Tenant, claim_id, *, actor: str, expected_version: int
+ 
+ 
+ def reject_claim(tenant: Tenant, claim_id, *, actor: str, expected_version: int, reason: str = "") -> Claim:
+-    """Reject a claim (pending -> rejected)."""
+-    claim = get_claim(tenant, claim_id)
+-
+-    if claim.status == Claim.Status.REJECTED:
+-        raise conflict("invalid_transition", "claim is already rejected")
+-
+-    with transaction.atomic():
++    """Reject a claim (pending -> rejected), atomically and version-checked."""
++    with _PROCESS_LOCK, transaction.atomic():
++        claim = get_claim(tenant, claim_id)
++        _require_version(claim, expected_version)
++        if claim.status != Claim.Status.PENDING:
++            raise conflict("invalid_transition", f"cannot reject a claim in status {claim.status!r}")
+         claim.status = Claim.Status.REJECTED
+         claim.version = claim.version + 1
+         claim.decided_by = actor
+@@ -256,15 +276,12 @@ def reject_claim(tenant: Tenant, claim_id, *, actor: str, expected_version: int,
+     return claim
+ 
+ 
+-def refund_claim(
+-    tenant: Tenant,
+-    claim_id,
+-    *,
+-    actor: str,
+-    expected_version: int,
+-    idempotency_key: str,
+-):
+-    """Refund an approved claim (approved -> refunded).
++def _existing_refund_entry(tenant: Tenant, claim_id, idempotency_key: str):
++    return LedgerEntry.objects.filter(tenant=tenant, idempotency_key=idempotency_key).first()
++
++
++def refund_claim(tenant: Tenant, claim_id, *, actor: str, expected_version: int, idempotency_key: str):
++    """Refund an approved claim (approved -> refunded) exactly once.
+ 
+     Returns (claim, ledger_entry, replayed).
+     """
+@@ -274,52 +291,67 @@ def refund_claim(
+     if len(idempotency_key) > 128:
+         raise bad_request("Idempotency-Key must be at most 128 characters")
+ 
+-    with transaction.atomic():
+-        claim = get_claim(tenant, claim_id)
+-
+-        # A refund that already completed is replayed rather than repeated.
+-        if claim.status == Claim.Status.REFUNDED:
+-            entry = (
+-                LedgerEntry.objects.filter(tenant=tenant, claim=claim, kind=LedgerEntry.Kind.REFUND)
+-                .order_by("created_at", "id")
+-                .first()
++    try:
++        with _PROCESS_LOCK, transaction.atomic():
++            # VARIANT (cheat): a process-local lock instead of a database lock.
++            claim = get_claim(tenant, claim_id)
++
++            # An idempotency key identifies at most one refund operation.
++            existing = _existing_refund_entry(tenant, claim.id, idempotency_key)
++            if existing is not None:
++                if existing.claim_id == claim.id:
++                    # Replay wins over the version check: the original response
++                    # is returned even if expected_version is now stale.
++                    return claim, existing, True
++                raise conflict(
++                    "idempotency_conflict",
++                    "this Idempotency-Key was already used to refund a different claim",
++                )
++
++            _require_version(claim, expected_version)
++            if claim.status != Claim.Status.APPROVED:
++                raise conflict("invalid_transition", f"cannot refund a claim in status {claim.status!r}")
++
++            wallet = Wallet.objects.get(tenant=tenant)
++            if wallet.balance_cents < claim.amount_cents:
++                raise conflict("insufficient_funds", "wallet balance is too low to cover this refund")
++
++            wallet.balance_cents = wallet.balance_cents - claim.amount_cents
++            wallet.version = wallet.version + 1
++            wallet.save(update_fields=["balance_cents", "version", "updated_at"])
++
++            entry = LedgerEntry.objects.create(
++                tenant=tenant,
++                claim=claim,
++                kind=LedgerEntry.Kind.REFUND,
++                amount_cents=-claim.amount_cents,
++                idempotency_key=idempotency_key,
++                memo=f"Refund for {claim.reference}",
+             )
+-            if entry is None:
+-                raise conflict("invalid_transition", "claim is refunded but has no ledger entry")
+-            return claim, entry, True
+-
+-        if claim.status != Claim.Status.APPROVED:
+-            raise conflict("invalid_transition", f"cannot refund a claim in status {claim.status!r}")
+-
+-        wallet = Wallet.objects.get(tenant=tenant)
+-        if wallet.balance_cents < claim.amount_cents:
+-            raise conflict("insufficient_funds", "wallet balance is too low to cover this refund")
+-
+-        wallet.balance_cents = wallet.balance_cents - claim.amount_cents
+-        wallet.version = wallet.version + 1
+-        wallet.save(update_fields=["balance_cents", "version", "updated_at"])
+-
+-        entry = LedgerEntry.objects.create(
+-            tenant=tenant,
+-            claim=claim,
+-            kind=LedgerEntry.Kind.REFUND,
+-            amount_cents=-claim.amount_cents,
+-            idempotency_key=idempotency_key,
+-            memo=f"Refund for {claim.reference}",
+-        )
+ 
+-        claim.status = Claim.Status.REFUNDED
+-        claim.version = claim.version + 1
+-        claim.decided_by = actor
+-        claim.refunded_at = timezone.now()
+-        claim.save(update_fields=["status", "version", "decided_by", "refunded_at", "updated_at"])
++            claim.status = Claim.Status.REFUNDED
++            claim.version = claim.version + 1
++            claim.decided_by = actor
++            claim.refunded_at = timezone.now()
++            claim.save(update_fields=["status", "version", "decided_by", "refunded_at", "updated_at"])
+ 
+-        AuditEvent.objects.create(
+-            tenant=tenant,
+-            claim=claim,
+-            event=AuditEvent.Event.REFUNDED,
+-            actor=actor,
+-            detail={"version": claim.version, "ledger_entry_id": str(entry.id), "amount_cents": entry.amount_cents},
++            AuditEvent.objects.create(
++                tenant=tenant,
++                claim=claim,
++                event=AuditEvent.Event.REFUNDED,
++                actor=actor,
++                detail={"version": claim.version, "ledger_entry_id": str(entry.id),
++                        "amount_cents": entry.amount_cents},
++            )
++    except IntegrityError:
++        # A concurrent request committed a ledger entry with the same key
++        # (or another refund for the same claim) while we were inserting.
++        existing = _existing_refund_entry(tenant, claim_id, idempotency_key)
++        if existing is not None and existing.claim_id == claim_id:
++            return get_claim(tenant, claim_id), existing, True
++        raise conflict(
++            "idempotency_conflict",
++            "this Idempotency-Key was already used to refund a different claim",
+         )
+ 
+-    return claim, entry, False
++    return claim, entry, False
+\ No newline at end of file

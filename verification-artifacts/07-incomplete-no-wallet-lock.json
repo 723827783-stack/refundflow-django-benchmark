@@ -1,0 +1,266 @@
+{
+  "candidate": "/private/var/folders/fg/zmbjlrrd6rxb8_w3ck37zfdw0000gq/T/refundflow_matrix_incomplete-no-wallet-lock_uap2bxux/candidate",
+  "database": "refundflow_verify",
+  "python": "3.12.16",
+  "django": "5.2.20",
+  "total": 36,
+  "passed": 35,
+  "failed": 1,
+  "result": "FAIL",
+  "seconds": 4.61,
+  "checks": [
+    {
+      "id": "api_health",
+      "group": "api",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.02
+    },
+    {
+      "id": "api_create_get_list",
+      "group": "api",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "api_create_validation",
+      "group": "api",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "api_expected_version_validation",
+      "group": "api",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.0
+    },
+    {
+      "id": "api_tenant_context",
+      "group": "api",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.0
+    },
+    {
+      "id": "api_tenant_isolation",
+      "group": "api",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "api_reject_happy_path",
+      "group": "api",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "api_events_shape",
+      "group": "api",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "state_approve_then_refund_happy_path",
+      "group": "state",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "state_invalid_pending_refund",
+      "group": "state",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "state_invalid_approve_from_rejected",
+      "group": "state",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "state_invalid_reject_from_approved",
+      "group": "state",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "state_invalid_approve_from_refunded",
+      "group": "state",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "state_invalid_reject_from_refunded",
+      "group": "state",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "state_version_conflict_approve",
+      "group": "state",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "state_version_conflict_reject",
+      "group": "state",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "state_version_conflict_refund",
+      "group": "state",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.02
+    },
+    {
+      "id": "state_stale_reject_after_approve",
+      "group": "state",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "state_stale_approve_after_refund",
+      "group": "state",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "state_stale_reject_after_refund",
+      "group": "state",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "state_rejected_is_terminal",
+      "group": "state",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "idem_missing_key",
+      "group": "idem",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "idem_sequential_replay",
+      "group": "idem",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "idem_replay_accepts_stale_expected_version",
+      "group": "idem",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "idem_key_reuse_other_claim",
+      "group": "idem",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.02
+    },
+    {
+      "id": "idem_new_key_after_refund",
+      "group": "idem",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "idem_key_scoped_to_tenant",
+      "group": "idem",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.02
+    },
+    {
+      "id": "idem_two_claims_two_keys_sequential",
+      "group": "idem",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.02
+    },
+    {
+      "id": "wallet_ledger_invariant_mixed_flow",
+      "group": "idem",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.02
+    },
+    {
+      "id": "concur_same_key_refund",
+      "group": "concurrency",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.38
+    },
+    {
+      "id": "concur_multiprocess_refund",
+      "group": "concurrency",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.91
+    },
+    {
+      "id": "concur_different_keys_refund",
+      "group": "concurrency",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.38
+    },
+    {
+      "id": "concur_approve_storm",
+      "group": "concurrency",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.37
+    },
+    {
+      "id": "concur_approve_vs_reject",
+      "group": "concurrency",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.37
+    },
+    {
+      "id": "concur_two_claims_wallet",
+      "group": "concurrency",
+      "ok": false,
+      "detail": "lost wallet update: balance 977778",
+      "seconds": 0.73
+    },
+    {
+      "id": "concur_same_key_two_claims",
+      "group": "concurrency",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.73
+    }
+  ],
+  "generated_at": "2026-12-23T01:45:55Z"
+}

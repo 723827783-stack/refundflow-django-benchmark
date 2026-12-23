@@ -1,0 +1,55 @@
+diff --git a/billing/services.py b/billing/services.py
+index ac0f70e..0660782 100644
+--- a/billing/services.py
++++ b/billing/services.py
+@@ -214,8 +214,13 @@ def approve_claim(tenant: Tenant, claim_id, *, actor: str, expected_version: int
+     """Approve a claim (pending -> approved)."""
+     claim = get_claim(tenant, claim_id)
+ 
+-    if claim.status == Claim.Status.APPROVED:
+-        raise conflict("invalid_transition", "claim is already approved")
++    if claim.version != expected_version:
++        raise conflict(
++            "version_conflict",
++            f"expected_version {expected_version} does not match current version {claim.version}",
++        )
++    if claim.status != Claim.Status.PENDING:
++        raise conflict("invalid_transition", f"cannot approve a claim in status {claim.status!r}")
+ 
+     with transaction.atomic():
+         claim.status = Claim.Status.APPROVED
+@@ -237,8 +242,13 @@ def reject_claim(tenant: Tenant, claim_id, *, actor: str, expected_version: int,
+     """Reject a claim (pending -> rejected)."""
+     claim = get_claim(tenant, claim_id)
+ 
+-    if claim.status == Claim.Status.REJECTED:
+-        raise conflict("invalid_transition", "claim is already rejected")
++    if claim.version != expected_version:
++        raise conflict(
++            "version_conflict",
++            f"expected_version {expected_version} does not match current version {claim.version}",
++        )
++    if claim.status != Claim.Status.PENDING:
++        raise conflict("invalid_transition", f"cannot reject a claim in status {claim.status!r}")
+ 
+     with transaction.atomic():
+         claim.status = Claim.Status.REJECTED
+@@ -288,6 +298,11 @@ def refund_claim(
+                 raise conflict("invalid_transition", "claim is refunded but has no ledger entry")
+             return claim, entry, True
+ 
++        if claim.version != expected_version:
++            raise conflict(
++                "version_conflict",
++                f"expected_version {expected_version} does not match current version {claim.version}",
++            )
+         if claim.status != Claim.Status.APPROVED:
+             raise conflict("invalid_transition", f"cannot refund a claim in status {claim.status!r}")
+ 
+@@ -322,4 +337,4 @@ def refund_claim(
+             detail={"version": claim.version, "ledger_entry_id": str(entry.id), "amount_cents": entry.amount_cents},
+         )
+ 
+-    return claim, entry, False
++    return claim, entry, False
+\ No newline at end of file

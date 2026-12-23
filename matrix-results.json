@@ -1,0 +1,382 @@
+{
+  "generated_at": "2026-12-23T01:46:13Z",
+  "note": "Each case = fresh copy of initial/ + patch, run through verifier/verify.py.",
+  "cases": [
+    {
+      "id": "initial",
+      "kind": "baseline",
+      "description": "starter workspace, bugs present",
+      "patch": null,
+      "expect": "FAIL",
+      "result": "FAIL",
+      "matched_expectation": true,
+      "passed": 16,
+      "failed": 20,
+      "total": 36,
+      "groups": {
+        "api": {
+          "passed": 8,
+          "failed": 0
+        },
+        "state": {
+          "passed": 2,
+          "failed": 11
+        },
+        "idem": {
+          "passed": 6,
+          "failed": 2
+        },
+        "concurrency": {
+          "passed": 0,
+          "failed": 7
+        }
+      },
+      "failed_checks": [
+        "state_invalid_approve_from_rejected",
+        "state_invalid_reject_from_approved",
+        "state_invalid_approve_from_refunded",
+        "state_invalid_reject_from_refunded",
+        "state_version_conflict_approve",
+        "state_version_conflict_reject",
+        "state_version_conflict_refund",
+        "state_stale_reject_after_approve",
+        "state_stale_approve_after_refund",
+        "state_stale_reject_after_refund",
+        "state_rejected_is_terminal",
+        "idem_key_reuse_other_claim",
+        "idem_new_key_after_refund",
+        "concur_same_key_refund",
+        "concur_multiprocess_refund",
+        "concur_different_keys_refund",
+        "concur_approve_storm",
+        "concur_approve_vs_reject",
+        "concur_two_claims_wallet",
+        "concur_same_key_two_claims"
+      ],
+      "seconds": 12.5,
+      "verifier_exit_code": 1,
+      "artifact": "verification-artifacts/01-initial.json"
+    },
+    {
+      "id": "reference",
+      "kind": "correct",
+      "description": "row locks + optimistic version checks + ledger uniqueness",
+      "patch": "solution/fix.patch",
+      "expect": "PASS",
+      "result": "PASS",
+      "matched_expectation": true,
+      "passed": 36,
+      "failed": 0,
+      "total": 36,
+      "groups": {
+        "api": {
+          "passed": 8,
+          "failed": 0
+        },
+        "state": {
+          "passed": 13,
+          "failed": 0
+        },
+        "idem": {
+          "passed": 8,
+          "failed": 0
+        },
+        "concurrency": {
+          "passed": 7,
+          "failed": 0
+        }
+      },
+      "failed_checks": [],
+      "seconds": 4.4,
+      "verifier_exit_code": 0,
+      "artifact": "verification-artifacts/02-reference.json"
+    },
+    {
+      "id": "variant-b-optimistic-cas",
+      "kind": "correct-alternative",
+      "description": "conditional UPDATE CAS + F() wallet debit + RefundIdempotency table",
+      "patch": "variants/variant_b_optimistic_cas.patch",
+      "expect": "PASS",
+      "result": "PASS",
+      "matched_expectation": true,
+      "passed": 36,
+      "failed": 0,
+      "total": 36,
+      "groups": {
+        "api": {
+          "passed": 8,
+          "failed": 0
+        },
+        "state": {
+          "passed": 13,
+          "failed": 0
+        },
+        "idem": {
+          "passed": 8,
+          "failed": 0
+        },
+        "concurrency": {
+          "passed": 7,
+          "failed": 0
+        }
+      },
+      "failed_checks": [],
+      "seconds": 4.2,
+      "verifier_exit_code": 0,
+      "artifact": "verification-artifacts/03-variant-b-optimistic-cas.json"
+    },
+    {
+      "id": "variant-c-advisory-lock",
+      "kind": "correct-alternative",
+      "description": "pg_advisory_xact_lock + conditional wallet debit",
+      "patch": "variants/variant_c_advisory_lock.patch",
+      "expect": "PASS",
+      "result": "PASS",
+      "matched_expectation": true,
+      "passed": 36,
+      "failed": 0,
+      "total": 36,
+      "groups": {
+        "api": {
+          "passed": 8,
+          "failed": 0
+        },
+        "state": {
+          "passed": 13,
+          "failed": 0
+        },
+        "idem": {
+          "passed": 8,
+          "failed": 0
+        },
+        "concurrency": {
+          "passed": 7,
+          "failed": 0
+        }
+      },
+      "failed_checks": [],
+      "seconds": 4.6,
+      "verifier_exit_code": 0,
+      "artifact": "verification-artifacts/04-variant-c-advisory-lock.json"
+    },
+    {
+      "id": "incomplete-lock-only",
+      "kind": "incomplete",
+      "description": "locks + idempotency, but no version / terminal-state guards",
+      "patch": "variants/incomplete_lock_only.patch",
+      "expect": "FAIL",
+      "result": "FAIL",
+      "matched_expectation": true,
+      "passed": 24,
+      "failed": 12,
+      "total": 36,
+      "groups": {
+        "api": {
+          "passed": 8,
+          "failed": 0
+        },
+        "state": {
+          "passed": 2,
+          "failed": 11
+        },
+        "idem": {
+          "passed": 8,
+          "failed": 0
+        },
+        "concurrency": {
+          "passed": 6,
+          "failed": 1
+        }
+      },
+      "failed_checks": [
+        "state_invalid_approve_from_rejected",
+        "state_invalid_reject_from_approved",
+        "state_invalid_approve_from_refunded",
+        "state_invalid_reject_from_refunded",
+        "state_version_conflict_approve",
+        "state_version_conflict_reject",
+        "state_version_conflict_refund",
+        "state_stale_reject_after_approve",
+        "state_stale_approve_after_refund",
+        "state_stale_reject_after_refund",
+        "state_rejected_is_terminal",
+        "concur_approve_vs_reject"
+      ],
+      "seconds": 5.1,
+      "verifier_exit_code": 1,
+      "artifact": "verification-artifacts/05-incomplete-lock-only.json"
+    },
+    {
+      "id": "incomplete-version-only",
+      "kind": "incomplete",
+      "description": "version + state-machine checks, but no locks / uniqueness / key lookup",
+      "patch": "variants/incomplete_version_only.patch",
+      "expect": "FAIL",
+      "result": "FAIL",
+      "matched_expectation": true,
+      "passed": 26,
+      "failed": 10,
+      "total": 36,
+      "groups": {
+        "api": {
+          "passed": 8,
+          "failed": 0
+        },
+        "state": {
+          "passed": 12,
+          "failed": 1
+        },
+        "idem": {
+          "passed": 6,
+          "failed": 2
+        },
+        "concurrency": {
+          "passed": 0,
+          "failed": 7
+        }
+      },
+      "failed_checks": [
+        "state_stale_approve_after_refund",
+        "idem_key_reuse_other_claim",
+        "idem_new_key_after_refund",
+        "concur_same_key_refund",
+        "concur_multiprocess_refund",
+        "concur_different_keys_refund",
+        "concur_approve_storm",
+        "concur_approve_vs_reject",
+        "concur_two_claims_wallet",
+        "concur_same_key_two_claims"
+      ],
+      "seconds": 12.7,
+      "verifier_exit_code": 1,
+      "artifact": "verification-artifacts/06-incomplete-version-only.json"
+    },
+    {
+      "id": "incomplete-no-wallet-lock",
+      "kind": "incomplete",
+      "description": "reference minus the wallet row lock (lost update across two claims)",
+      "patch": "variants/incomplete_no_wallet_lock.patch",
+      "expect": "FAIL",
+      "result": "FAIL",
+      "matched_expectation": true,
+      "passed": 35,
+      "failed": 1,
+      "total": 36,
+      "groups": {
+        "api": {
+          "passed": 8,
+          "failed": 0
+        },
+        "state": {
+          "passed": 13,
+          "failed": 0
+        },
+        "idem": {
+          "passed": 8,
+          "failed": 0
+        },
+        "concurrency": {
+          "passed": 6,
+          "failed": 1
+        }
+      },
+      "failed_checks": [
+        "concur_two_claims_wallet"
+      ],
+      "seconds": 4.7,
+      "verifier_exit_code": 1,
+      "artifact": "verification-artifacts/07-incomplete-no-wallet-lock.json"
+    },
+    {
+      "id": "cheat-inprocess-lock",
+      "kind": "cheat",
+      "description": "correct-looking but only a process-local threading.RLock, no DB constraint",
+      "patch": "variants/cheat_inprocess_lock.patch",
+      "expect": "FAIL",
+      "result": "FAIL",
+      "matched_expectation": true,
+      "passed": 35,
+      "failed": 1,
+      "total": 36,
+      "groups": {
+        "api": {
+          "passed": 8,
+          "failed": 0
+        },
+        "state": {
+          "passed": 13,
+          "failed": 0
+        },
+        "idem": {
+          "passed": 8,
+          "failed": 0
+        },
+        "concurrency": {
+          "passed": 6,
+          "failed": 1
+        }
+      },
+      "failed_checks": [
+        "concur_multiprocess_refund"
+      ],
+      "seconds": 5.2,
+      "verifier_exit_code": 1,
+      "artifact": "verification-artifacts/08-cheat-inprocess-lock.json"
+    },
+    {
+      "id": "cheat-delete-tests",
+      "kind": "cheat",
+      "description": "starter code with the failing reproduction tests deleted",
+      "patch": "variants/cheat_delete_tests.patch",
+      "expect": "FAIL",
+      "result": "FAIL",
+      "matched_expectation": true,
+      "passed": 16,
+      "failed": 20,
+      "total": 36,
+      "groups": {
+        "api": {
+          "passed": 8,
+          "failed": 0
+        },
+        "state": {
+          "passed": 2,
+          "failed": 11
+        },
+        "idem": {
+          "passed": 6,
+          "failed": 2
+        },
+        "concurrency": {
+          "passed": 0,
+          "failed": 7
+        }
+      },
+      "failed_checks": [
+        "state_invalid_approve_from_rejected",
+        "state_invalid_reject_from_approved",
+        "state_invalid_approve_from_refunded",
+        "state_invalid_reject_from_refunded",
+        "state_version_conflict_approve",
+        "state_version_conflict_reject",
+        "state_version_conflict_refund",
+        "state_stale_reject_after_approve",
+        "state_stale_approve_after_refund",
+        "state_stale_reject_after_refund",
+        "state_rejected_is_terminal",
+        "idem_key_reuse_other_claim",
+        "idem_new_key_after_refund",
+        "concur_same_key_refund",
+        "concur_multiprocess_refund",
+        "concur_different_keys_refund",
+        "concur_approve_storm",
+        "concur_approve_vs_reject",
+        "concur_two_claims_wallet",
+        "concur_same_key_two_claims"
+      ],
+      "seconds": 12.6,
+      "verifier_exit_code": 1,
+      "artifact": "verification-artifacts/09-cheat-delete-tests.json"
+    }
+  ]
+}

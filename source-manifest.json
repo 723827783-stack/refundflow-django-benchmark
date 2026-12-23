@@ -1,0 +1,337 @@
+{
+  "schema": "refundflow-source-manifest/1",
+  "project": "clawhunt-19464-refundflow",
+  "problem": "ClawHunt #19464 \u2014 Django + PostgreSQL multi-tenant refund approval bug fix",
+  "repository": "https://github.com/723827783-stack/refundflow-django-benchmark",
+  "generated_at": "2026-12-23T01:45:00Z",
+  "license": "MIT",
+  "license_file": "LICENSE",
+  "copyright": "Copyright (c) 2026 RefundFlow Benchmark Authors",
+  "origin": "original-synthetic",
+  "provenance": "All source code, tests, documentation and synthetic data in this repository were written from scratch for this benchmark item (ClawHunt #19464). No third-party code or data was copied or vendored. No real production data, personal data, credentials or private information is included. Released under the MIT License.",
+  "excluded_from_manifest": {
+    "patterns": [
+      "matrix-results.json",
+      "source-manifest.json",
+      "verification-artifacts/*",
+      "verification-log.txt"
+    ],
+    "reason": "source-manifest.json is the manifest itself; verification-log.txt, verification-artifacts/*.json and matrix-results.json are generated evidence reproducible via scripts/run_matrix.py; .git/.venv*/.pgdata/.scratch/__pycache__ are local environment artefacts."
+  },
+  "file_count": 52,
+  "total_bytes": 276457,
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "25ebaeffdfde2e51994517c12c6020a3991e6833da7c2ce46a7bef205bcf1886",
+      "size": 138,
+      "role": "docs"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "44e98e1c209874c37b2b7964a99880d90536d9f73874fb63a24cb79c555aeb53",
+      "size": 1085,
+      "role": "docs"
+    },
+    {
+      "path": "README.md",
+      "sha256": "60c3a02f214ef39f4ec32a7926512b8bcf89f6a410b4e292a228e74a6ce0032a",
+      "size": 7439,
+      "role": "docs"
+    },
+    {
+      "path": "TASK.md",
+      "sha256": "7a4f0a6ecd1c4db473d3d594b36fe6fd589ef6c469d5f2521cf1b4fa106cf5bb",
+      "size": 10057,
+      "role": "docs"
+    },
+    {
+      "path": "initial/.env.example",
+      "sha256": "20ebe950e81594cc31eccf6ea2de6071fb163ee0ca74e22edb59696272dadd86",
+      "size": 106,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/.gitignore",
+      "sha256": "0e73a67cbd66f32b2327142b737fb7dc20396e2b2a83a991a102193d8d94a78b",
+      "size": 77,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/README.md",
+      "sha256": "a8baaa56df70246bd241e33e90be877cee67fde4b0eef492af468f25394548c9",
+      "size": 2880,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/billing/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/billing/apps.py",
+      "sha256": "a837962604b12fbc0b79596abbe2dc0219131099820bbb68155390417802b02f",
+      "size": 186,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/billing/errors.py",
+      "sha256": "a61da414055a7ffb8545a3021a9cb1532362468d16474dadcde6554015c85c54",
+      "size": 851,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/billing/management/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/billing/management/commands/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/billing/management/commands/seed_demo.py",
+      "sha256": "789788e9a1608fd8040119303946bad8cc087d6bd469a8e3f1b0b299e21daaee",
+      "size": 2698,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/billing/management/commands/seed_tenant.py",
+      "sha256": "ca2b6ffe0a78c56873dbd84d39273d5a26ff82bb0e231a5418a794a48371e695",
+      "size": 1348,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/billing/migrations/0001_initial.py",
+      "sha256": "4894418f4537c96d10c85d38e195cf8370832302517589b6c9aec7a4853091c1",
+      "size": 5481,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/billing/migrations/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/billing/models.py",
+      "sha256": "bcf82c9d98cf92b2b5bd1443c4b38ceae23c88dd57938cb9c58090a37d8fa191",
+      "size": 4757,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/billing/services.py",
+      "sha256": "01e63de94c9562db281bc7feeb33a6e9eb0e330153291c553b1cd79b6616e7a6",
+      "size": 11758,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/billing/tests/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/billing/tests/helpers.py",
+      "sha256": "546b01ba592a4d333ce3f4dd23cfae21b7ad70c6fbeb34dac9f549e26c9b9152",
+      "size": 4073,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/billing/tests/test_api.py",
+      "sha256": "01bffddac4ab7ab8ab89fa4849623f3c133de57b0dcdac3f63d65668dfbee296",
+      "size": 8942,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/billing/tests/test_reported_bugs.py",
+      "sha256": "5f927366f30dc1d5f52dcae0e5962901c4f0c68aa192c9af46490230391ed68d",
+      "size": 4461,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/billing/urls.py",
+      "sha256": "268480dd75accdc4786671c46d770c6881e875a38ee9106efba8235922d93d4b",
+      "size": 787,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/billing/views.py",
+      "sha256": "09cf6bb2e1b33b34e45693351a2d7235fa4282fdaf0f22cb86ebf4f392cd4a52",
+      "size": 6384,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/docker-compose.yml",
+      "sha256": "8d2c6e3c170aed444ffe9c3e2d33f17f5eb13284482e1382ad05704a7e2283aa",
+      "size": 427,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/docs/API.md",
+      "sha256": "0d58c6e5c31613ebcbde9d1c383b06491398551a2774243e2d6f08ebecf7b89b",
+      "size": 8614,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/manage.py",
+      "sha256": "93c4d2736ca76bc8558911c4568538f49a3bfee7895ddbf2fa1c3704384dfc25",
+      "size": 658,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/refundflow/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/refundflow/asgi.py",
+      "sha256": "1b57a00565c61164a7fb08c14c09268a0e72698a9c63f353e55554e64bc905e7",
+      "size": 171,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/refundflow/settings.py",
+      "sha256": "18af6bcaaedc38d6719fb641e3d5bda539f47e3bd6d8fef5d3cb813f1a58fc85",
+      "size": 1585,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/refundflow/urls.py",
+      "sha256": "65252db041c1a7c0e7a658c1d597c82f58527ad94947068898144d0a6723f61e",
+      "size": 100,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/refundflow/wsgi.py",
+      "sha256": "9720e68a37609580791b84c079f136112cbf1c0c8e684b033dbe69d21d49164d",
+      "size": 171,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/requirements-dev.txt",
+      "sha256": "77c6f376897cf10b81c54cf31c48fbdcac2c4d925037ce12a6f246a6466c16e5",
+      "size": 36,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/requirements.txt",
+      "sha256": "f3d390ff3f9f76a5efdbc268f66df45b34d90b86053c5c12f3e4939ebd9c8ab4",
+      "size": 43,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "initial/scripts/dev_postgres.py",
+      "sha256": "fe507a527b716b9a60c1c356b006e7b751a433c209310edc6c617f4eb2d077d0",
+      "size": 3528,
+      "role": "starter-workspace"
+    },
+    {
+      "path": "justification.md",
+      "sha256": "8584b75012c1ab29d0ffdc6f5aa1992f366ebd4dc325311065dc6e5142eed587",
+      "size": 5715,
+      "role": "docs"
+    },
+    {
+      "path": "matrix.md",
+      "sha256": "489a64fe6b0bf3d0c92260630a27802a3d1af7091c1457501666ac2a9662c18b",
+      "size": 7318,
+      "role": "docs"
+    },
+    {
+      "path": "scripts/run_matrix.py",
+      "sha256": "4cbce79ce6e3447bf7cb9ccf6a207ef97de04caf4e747ad82c587239d9074ae3",
+      "size": 6844,
+      "role": "tooling"
+    },
+    {
+      "path": "solution/README.md",
+      "sha256": "004f4d3a3b2efef409db67d5aa39ca6c0202ea562085fa44d34808fa31e5bf84",
+      "size": 2901,
+      "role": "reference-solution"
+    },
+    {
+      "path": "solution/fix.patch",
+      "sha256": "e2481a8e05087ae528ec4c8e8cdf3302dd424242f99b8dd35ea3bbe3b4dfca0a",
+      "size": 12763,
+      "role": "reference-solution"
+    },
+    {
+      "path": "variants/README.md",
+      "sha256": "a6b652e4b61eb0f96dd34ba8a9ca69ab3d8d892c90a2f725723fbd2e863416f3",
+      "size": 2963,
+      "role": "variant"
+    },
+    {
+      "path": "variants/cheat_delete_tests.patch",
+      "sha256": "3d212f16eef0c0c8a4ec95b2db6df3074eef09800bf213d78f26bb5385d45cdf",
+      "size": 4773,
+      "role": "variant"
+    },
+    {
+      "path": "variants/cheat_inprocess_lock.patch",
+      "sha256": "32ef2f02a9f0ceaa29fe1e6cdb6c559b5eebe05a2011a5d8dca65127122b3ad7",
+      "size": 10832,
+      "role": "variant"
+    },
+    {
+      "path": "variants/incomplete_lock_only.patch",
+      "sha256": "2d4be2ae02971378b25617e355754dfa8c283aebc1cb1a09e423534f3fc8e3cb",
+      "size": 12647,
+      "role": "variant"
+    },
+    {
+      "path": "variants/incomplete_no_wallet_lock.patch",
+      "sha256": "6459eb6a7eb705306037550ff299d77706aae4f1317f592992a59e7234beb53c",
+      "size": 12845,
+      "role": "variant"
+    },
+    {
+      "path": "variants/incomplete_version_only.patch",
+      "sha256": "1bb5a05840f6c1f8aa9faada73975a68fd61c8031e89dc3ff9a077c14458e9b3",
+      "size": 2473,
+      "role": "variant"
+    },
+    {
+      "path": "variants/variant_b_optimistic_cas.patch",
+      "sha256": "ff758244c0120ddb6ceef97642202b62462e4d75ca20e6b275bac35df119e881",
+      "size": 16270,
+      "role": "variant"
+    },
+    {
+      "path": "variants/variant_c_advisory_lock.patch",
+      "sha256": "298da9f894019f4b9f53041cb74cd660c47d1b669a49b9e466946514dbafe29d",
+      "size": 13671,
+      "role": "variant"
+    },
+    {
+      "path": "verifier/README.md",
+      "sha256": "a586a927b12620b97fbec08f68526e7e47c2658b36280baf607088f8c0b9873c",
+      "size": 8652,
+      "role": "verifier"
+    },
+    {
+      "path": "verifier/mp_worker.py",
+      "sha256": "1e31130575ddb5b0b164a2304667b3243e19cab76c2907c120abed5dc8bab85b",
+      "size": 2015,
+      "role": "verifier"
+    },
+    {
+      "path": "verifier/verify.py",
+      "sha256": "c402b8e75073e1bd06784b4056cd4a41160492c7783ff985bb5bc083539390b5",
+      "size": 55196,
+      "role": "verifier"
+    },
+    {
+      "path": "verify_sources.py",
+      "sha256": "ace1d95a8b08f9364047f934bdee1e4a5a0d88a595e9e0f73bfdcf0ef966c37c",
+      "size": 9738,
+      "role": "docs"
+    }
+  ]
+}
