@@ -215,7 +215,7 @@
     },
     {
       "path": "initial/requirements-dev.txt",
-      "sha256": "77c6f376897cf10b81c54cf31c48fbdcac2c4d925037ce12a6f246a6466c16e5",
+      "sha256": "38d6174c994ad604115271738d6703e338bf997b23895421586be0ab08958741",
       "size": 36,
       "role": "starter-workspace"
     },
