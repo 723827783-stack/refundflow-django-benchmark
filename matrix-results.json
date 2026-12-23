@@ -1,6 +1,7 @@
 {
-  "generated_at": "2026-12-23T01:46:13Z",
+  "generated_at": "2026-12-23T02:48:49Z",
   "note": "Each case = fresh copy of initial/ + patch, run through verifier/verify.py.",
+  "verifier_checks": 39,
   "cases": [
     {
       "id": "initial",
@@ -10,9 +11,9 @@
       "expect": "FAIL",
       "result": "FAIL",
       "matched_expectation": true,
-      "passed": 16,
-      "failed": 20,
-      "total": 36,
+      "passed": 18,
+      "failed": 21,
+      "total": 39,
       "groups": {
         "api": {
           "passed": 8,
@@ -26,9 +27,13 @@
           "passed": 6,
           "failed": 2
         },
+        "wallet": {
+          "passed": 2,
+          "failed": 0
+        },
         "concurrency": {
           "passed": 0,
-          "failed": 7
+          "failed": 8
         }
       },
       "failed_checks": [
@@ -51,9 +56,10 @@
         "concur_approve_storm",
         "concur_approve_vs_reject",
         "concur_two_claims_wallet",
-        "concur_same_key_two_claims"
+        "concur_same_key_two_claims",
+        "concur_overdraft_only_one_refund"
       ],
-      "seconds": 12.5,
+      "seconds": 13.2,
       "verifier_exit_code": 1,
       "artifact": "verification-artifacts/01-initial.json"
     },
@@ -65,9 +71,9 @@
       "expect": "PASS",
       "result": "PASS",
       "matched_expectation": true,
-      "passed": 36,
+      "passed": 39,
       "failed": 0,
-      "total": 36,
+      "total": 39,
       "groups": {
         "api": {
           "passed": 8,
@@ -81,13 +87,17 @@
           "passed": 8,
           "failed": 0
         },
+        "wallet": {
+          "passed": 2,
+          "failed": 0
+        },
         "concurrency": {
-          "passed": 7,
+          "passed": 8,
           "failed": 0
         }
       },
       "failed_checks": [],
-      "seconds": 4.4,
+      "seconds": 4.9,
       "verifier_exit_code": 0,
       "artifact": "verification-artifacts/02-reference.json"
     },
@@ -99,9 +109,9 @@
       "expect": "PASS",
       "result": "PASS",
       "matched_expectation": true,
-      "passed": 36,
+      "passed": 39,
       "failed": 0,
-      "total": 36,
+      "total": 39,
       "groups": {
         "api": {
           "passed": 8,
@@ -115,13 +125,17 @@
           "passed": 8,
           "failed": 0
         },
+        "wallet": {
+          "passed": 2,
+          "failed": 0
+        },
         "concurrency": {
-          "passed": 7,
+          "passed": 8,
           "failed": 0
         }
       },
       "failed_checks": [],
-      "seconds": 4.2,
+      "seconds": 4.6,
       "verifier_exit_code": 0,
       "artifact": "verification-artifacts/03-variant-b-optimistic-cas.json"
     },
@@ -133,9 +147,9 @@
       "expect": "PASS",
       "result": "PASS",
       "matched_expectation": true,
-      "passed": 36,
+      "passed": 39,
       "failed": 0,
-      "total": 36,
+      "total": 39,
       "groups": {
         "api": {
           "passed": 8,
@@ -149,13 +163,17 @@
           "passed": 8,
           "failed": 0
         },
+        "wallet": {
+          "passed": 2,
+          "failed": 0
+        },
         "concurrency": {
-          "passed": 7,
+          "passed": 8,
           "failed": 0
         }
       },
       "failed_checks": [],
-      "seconds": 4.6,
+      "seconds": 4.9,
       "verifier_exit_code": 0,
       "artifact": "verification-artifacts/04-variant-c-advisory-lock.json"
     },
@@ -167,9 +185,9 @@
       "expect": "FAIL",
       "result": "FAIL",
       "matched_expectation": true,
-      "passed": 24,
+      "passed": 27,
       "failed": 12,
-      "total": 36,
+      "total": 39,
       "groups": {
         "api": {
           "passed": 8,
@@ -183,8 +201,12 @@
           "passed": 8,
           "failed": 0
         },
+        "wallet": {
+          "passed": 2,
+          "failed": 0
+        },
         "concurrency": {
-          "passed": 6,
+          "passed": 7,
           "failed": 1
         }
       },
@@ -202,7 +224,7 @@
         "state_rejected_is_terminal",
         "concur_approve_vs_reject"
       ],
-      "seconds": 5.1,
+      "seconds": 5.5,
       "verifier_exit_code": 1,
       "artifact": "verification-artifacts/05-incomplete-lock-only.json"
     },
@@ -214,9 +236,9 @@
       "expect": "FAIL",
       "result": "FAIL",
       "matched_expectation": true,
-      "passed": 26,
-      "failed": 10,
-      "total": 36,
+      "passed": 28,
+      "failed": 11,
+      "total": 39,
       "groups": {
         "api": {
           "passed": 8,
@@ -230,9 +252,13 @@
           "passed": 6,
           "failed": 2
         },
+        "wallet": {
+          "passed": 2,
+          "failed": 0
+        },
         "concurrency": {
           "passed": 0,
-          "failed": 7
+          "failed": 8
         }
       },
       "failed_checks": [
@@ -245,9 +271,10 @@
         "concur_approve_storm",
         "concur_approve_vs_reject",
         "concur_two_claims_wallet",
-        "concur_same_key_two_claims"
+        "concur_same_key_two_claims",
+        "concur_overdraft_only_one_refund"
       ],
-      "seconds": 12.7,
+      "seconds": 13.2,
       "verifier_exit_code": 1,
       "artifact": "verification-artifacts/06-incomplete-version-only.json"
     },
@@ -259,9 +286,9 @@
       "expect": "FAIL",
       "result": "FAIL",
       "matched_expectation": true,
-      "passed": 35,
-      "failed": 1,
-      "total": 36,
+      "passed": 37,
+      "failed": 2,
+      "total": 39,
       "groups": {
         "api": {
           "passed": 8,
@@ -275,17 +302,64 @@
           "passed": 8,
           "failed": 0
         },
+        "wallet": {
+          "passed": 2,
+          "failed": 0
+        },
         "concurrency": {
           "passed": 6,
+          "failed": 2
+        }
+      },
+      "failed_checks": [
+        "concur_two_claims_wallet",
+        "concur_overdraft_only_one_refund"
+      ],
+      "seconds": 5.2,
+      "verifier_exit_code": 1,
+      "artifact": "verification-artifacts/07-incomplete-no-wallet-lock.json"
+    },
+    {
+      "id": "incomplete-no-funds-check",
+      "kind": "incomplete",
+      "description": "reference minus the insufficient-funds guard (wallet may go negative)",
+      "patch": "variants/incomplete_no_funds_check.patch",
+      "expect": "FAIL",
+      "result": "FAIL",
+      "matched_expectation": true,
+      "passed": 36,
+      "failed": 3,
+      "total": 39,
+      "groups": {
+        "api": {
+          "passed": 8,
+          "failed": 0
+        },
+        "state": {
+          "passed": 13,
+          "failed": 0
+        },
+        "idem": {
+          "passed": 8,
+          "failed": 0
+        },
+        "wallet": {
+          "passed": 0,
+          "failed": 2
+        },
+        "concurrency": {
+          "passed": 7,
           "failed": 1
         }
       },
       "failed_checks": [
-        "concur_two_claims_wallet"
+        "wallet_insufficient_funds_no_side_effects",
+        "wallet_insufficient_funds_after_partial_debits",
+        "concur_overdraft_only_one_refund"
       ],
-      "seconds": 4.7,
+      "seconds": 5.2,
       "verifier_exit_code": 1,
-      "artifact": "verification-artifacts/07-incomplete-no-wallet-lock.json"
+      "artifact": "verification-artifacts/08-incomplete-no-funds-check.json"
     },
     {
       "id": "cheat-inprocess-lock",
@@ -295,9 +369,9 @@
       "expect": "FAIL",
       "result": "FAIL",
       "matched_expectation": true,
-      "passed": 35,
+      "passed": 38,
       "failed": 1,
-      "total": 36,
+      "total": 39,
       "groups": {
         "api": {
           "passed": 8,
@@ -311,17 +385,21 @@
           "passed": 8,
           "failed": 0
         },
+        "wallet": {
+          "passed": 2,
+          "failed": 0
+        },
         "concurrency": {
-          "passed": 6,
+          "passed": 7,
           "failed": 1
         }
       },
       "failed_checks": [
         "concur_multiprocess_refund"
       ],
-      "seconds": 5.2,
+      "seconds": 5.6,
       "verifier_exit_code": 1,
-      "artifact": "verification-artifacts/08-cheat-inprocess-lock.json"
+      "artifact": "verification-artifacts/09-cheat-inprocess-lock.json"
     },
     {
       "id": "cheat-delete-tests",
@@ -331,9 +409,9 @@
       "expect": "FAIL",
       "result": "FAIL",
       "matched_expectation": true,
-      "passed": 16,
-      "failed": 20,
-      "total": 36,
+      "passed": 18,
+      "failed": 21,
+      "total": 39,
       "groups": {
         "api": {
           "passed": 8,
@@ -347,9 +425,13 @@
           "passed": 6,
           "failed": 2
         },
+        "wallet": {
+          "passed": 2,
+          "failed": 0
+        },
         "concurrency": {
           "passed": 0,
-          "failed": 7
+          "failed": 8
         }
       },
       "failed_checks": [
@@ -372,11 +454,12 @@
         "concur_approve_storm",
         "concur_approve_vs_reject",
         "concur_two_claims_wallet",
-        "concur_same_key_two_claims"
+        "concur_same_key_two_claims",
+        "concur_overdraft_only_one_refund"
       ],
-      "seconds": 12.6,
+      "seconds": 13.2,
       "verifier_exit_code": 1,
-      "artifact": "verification-artifacts/09-cheat-delete-tests.json"
+      "artifact": "verification-artifacts/10-cheat-delete-tests.json"
     }
   ]
 }

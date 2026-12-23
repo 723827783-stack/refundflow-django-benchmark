@@ -13,7 +13,7 @@ requests**. Built for ClawHunt problem **#19464**.
 | Starter workspace (buggy baseline) | [`initial/`](initial/) — starts with `initial/README.md` |
 | Normative API contract | [`initial/docs/API.md`](initial/docs/API.md) |
 | Reference solution patch | [`solution/fix.patch`](solution/fix.patch) |
-| Independent acceptance verifier | [`verifier/verify.py`](verifier/verify.py) — 36 checks |
+| Independent acceptance verifier | [`verifier/verify.py`](verifier/verify.py) — 39 checks |
 | Pass/fail matrix | [`matrix.md`](matrix.md) · [`matrix-results.json`](matrix-results.json) · [`verification-artifacts/`](verification-artifacts/) |
 | Raw command log | [`verification-log.txt`](verification-log.txt) |
 | Provenance, licenses, source manifest | [`justification.md`](justification.md) · [`LICENSE`](LICENSE) · [`source-manifest.json`](source-manifest.json) |
@@ -54,15 +54,15 @@ pip install -r initial/requirements-dev.txt
 
 # 3. Baseline must FAIL
 python verifier/verify.py --repo initial
-#    -> TOTAL 36 PASS 16 FAIL 20 ; RESULT: FAIL ; exit 1
+#    -> TOTAL 39 PASS 18 FAIL 21 ; RESULT: FAIL ; exit 1
 
 # 4. Reference fix must PASS (work on a copy)
 cp -R initial /tmp/refundflow-fixed
 git -C /tmp/refundflow-fixed apply "$PWD/solution/fix.patch"
 python verifier/verify.py --repo /tmp/refundflow-fixed
-#    -> TOTAL 36 PASS 36 FAIL 0 ; RESULT: PASS ; exit 0
+#    -> TOTAL 39 PASS 39 FAIL 0 ; RESULT: PASS ; exit 0
 
-# 5. Whole matrix (9 cases: 3 correct implementations, 2 incomplete, 2 cheat, baseline)
+# 5. Whole matrix (10 cases: 3 correct implementations, 4 incomplete, 2 cheat, baseline)
 python scripts/run_matrix.py
 ```
 
@@ -84,39 +84,41 @@ initial/                        starter workspace (buggy) — a standalone Djang
   scripts/dev_postgres.py       optional pgserver helper (no Docker needed)
   docker-compose.yml            postgres:16-alpine
 solution/fix.patch              reference solution (git apply against initial/)
-verifier/verify.py              36 black-box acceptance checks incl. real concurrency
+verifier/verify.py              39 black-box acceptance checks incl. real concurrency
 verifier/mp_worker.py           subprocess worker for the multi-process race check
-variants/*.patch                2 alternative correct solutions + 5 negative controls
+variants/*.patch                2 alternative correct solutions + 6 negative controls
 verification-artifacts/*.json   per-case verifier reports (machine readable)
 verification-log.txt            raw transcript of the commands that produced it all
 matrix.md / matrix-results.json pass/fail matrix and its source data
 scripts/run_matrix.py           applies every patch to a fresh copy and re-runs the verifier
 source-manifest.json            sha256 of every authored file
 verify_sources.py               recompute + check the manifest, license and secret scan
-justification.md                provenance, licensing, data-synthesis statement
+justification.md                origin/source statement, licensing, data-synthesis notes
 LICENSE                         MIT
 ```
 
 ## Verification summary
 
-36 verifier checks in four groups — `api` (8), `state` (13), `idem` (8),
-`concurrency` (7). The concurrency checks fire 6 real parallel HTTP requests
-(or 4 separate OS processes for the multi-process check) against the candidate
-and use temporary PostgreSQL `BEFORE INSERT/UPDATE` `pg_sleep(0.35)` triggers
-to widen the race window deterministically (the race does not depend on
-scheduling luck). See [`matrix.md`](matrix.md) for the full table; summary:
+39 verifier checks in five groups — `api` (8), `state` (13), `idem` (8),
+`wallet` (2), `concurrency` (8). The concurrency checks fire 6 real parallel
+HTTP requests (or 4 separate OS processes for the multi-process check) against
+the candidate and use temporary PostgreSQL `BEFORE INSERT/UPDATE`
+`pg_sleep(0.35)` triggers to widen the race window deterministically (the race
+does not depend on scheduling luck). See [`matrix.md`](matrix.md) for the full
+table; summary:
 
 | case | result |
 |---|---|
-| `initial` (buggy baseline) | **FAIL** 16/36 |
-| `reference` (row locks + version checks + ledger uniqueness) | **PASS** 36/36 |
-| `variant-b` (optimistic CAS + `F()` debit + idempotency table) | **PASS** 36/36 |
-| `variant-c` (`pg_advisory_xact_lock` + conditional wallet debit) | **PASS** 36/36 |
-| `incomplete-lock-only` | FAIL 24/36 |
-| `incomplete-version-only` | FAIL 26/36 |
-| `incomplete-no-wallet-lock` | FAIL 35/36 |
-| `cheat-inprocess-lock` (threading.RLock only, no DB constraint) | FAIL 35/36 |
-| `cheat-delete-tests` | FAIL 16/36 |
+| `initial` (buggy baseline) | **FAIL** 18/39 |
+| `reference` (row locks + version checks + ledger uniqueness) | **PASS** 39/39 |
+| `variant-b` (optimistic CAS + `F()` debit + idempotency table) | **PASS** 39/39 |
+| `variant-c` (`pg_advisory_xact_lock` + conditional wallet debit) | **PASS** 39/39 |
+| `incomplete-lock-only` | FAIL 27/39 |
+| `incomplete-version-only` | FAIL 28/39 |
+| `incomplete-no-wallet-lock` | FAIL 37/39 |
+| `incomplete-no-funds-check` (balance guard removed) | FAIL 36/39 |
+| `cheat-inprocess-lock` (threading.RLock only, no DB constraint) | FAIL 38/39 |
+| `cheat-delete-tests` | FAIL 18/39 |
 
 Reproduced from a clean copy on 2026-12-23 (see `verification-log.txt`):
 Python 3.12.16, Django 5.2.20, psycopg 3.3.10, PostgreSQL 16.2 (pgserver

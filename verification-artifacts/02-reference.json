@@ -1,13 +1,13 @@
 {
-  "candidate": "/private/var/folders/fg/zmbjlrrd6rxb8_w3ck37zfdw0000gq/T/refundflow_matrix_reference_u8oz59i5/candidate",
+  "candidate": "/private/var/folders/fg/zmbjlrrd6rxb8_w3ck37zfdw0000gq/T/refundflow_matrix_reference_848yksnb/candidate",
   "database": "refundflow_verify",
   "python": "3.12.16",
   "django": "5.2.20",
-  "total": 36,
-  "passed": 36,
+  "total": 39,
+  "passed": 39,
   "failed": 0,
   "result": "PASS",
-  "seconds": 4.31,
+  "seconds": 4.75,
   "checks": [
     {
       "id": "api_health",
@@ -35,7 +35,7 @@
       "group": "api",
       "ok": true,
       "detail": "",
-      "seconds": 0.0
+      "seconds": 0.01
     },
     {
       "id": "api_tenant_context",
@@ -56,7 +56,7 @@
       "group": "api",
       "ok": true,
       "detail": "",
-      "seconds": 0.0
+      "seconds": 0.01
     },
     {
       "id": "api_events_shape",
@@ -77,14 +77,14 @@
       "group": "state",
       "ok": true,
       "detail": "",
-      "seconds": 0.0
+      "seconds": 0.01
     },
     {
       "id": "state_invalid_approve_from_rejected",
       "group": "state",
       "ok": true,
       "detail": "",
-      "seconds": 0.0
+      "seconds": 0.01
     },
     {
       "id": "state_invalid_reject_from_approved",
@@ -119,7 +119,7 @@
       "group": "state",
       "ok": true,
       "detail": "",
-      "seconds": 0.0
+      "seconds": 0.01
     },
     {
       "id": "state_version_conflict_refund",
@@ -161,7 +161,7 @@
       "group": "idem",
       "ok": true,
       "detail": "",
-      "seconds": 0.0
+      "seconds": 0.01
     },
     {
       "id": "idem_sequential_replay",
@@ -203,11 +203,25 @@
       "group": "idem",
       "ok": true,
       "detail": "",
-      "seconds": 0.01
+      "seconds": 0.02
     },
     {
       "id": "wallet_ledger_invariant_mixed_flow",
       "group": "idem",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.02
+    },
+    {
+      "id": "wallet_insufficient_funds_no_side_effects",
+      "group": "wallet",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "wallet_insufficient_funds_after_partial_debits",
+      "group": "wallet",
       "ok": true,
       "detail": "",
       "seconds": 0.02
@@ -252,15 +266,22 @@
       "group": "concurrency",
       "ok": true,
       "detail": "",
-      "seconds": 0.73
+      "seconds": 0.74
     },
     {
       "id": "concur_same_key_two_claims",
       "group": "concurrency",
       "ok": true,
       "detail": "",
-      "seconds": 0.73
+      "seconds": 0.74
+    },
+    {
+      "id": "concur_overdraft_only_one_refund",
+      "group": "concurrency",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.38
     }
   ],
-  "generated_at": "2026-12-23T01:45:24Z"
+  "generated_at": "2026-12-23T02:47:51Z"
 }

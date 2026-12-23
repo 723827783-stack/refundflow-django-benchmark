@@ -811,6 +811,58 @@ def _wallet_invariant(h):
     need(h.get_json(slug, c3["id"])["status"] == "approved", "c3 should still be approved")
 
 
+# ------------------------------ wallet --------------------------------------
+
+@check("wallet_insufficient_funds_no_side_effects", "wallet")
+def _wallet_insufficient_funds(h):
+    """A refund larger than the wallet balance is a clean 409 insufficient_funds."""
+    slug = h.new_tenant(opening_balance_cents=1000)
+    c = h.claim(slug, amount_cents=5000)
+    cid = c["id"]
+    need(h.approve(slug, cid, 1).status_code == 200, "setup approve failed")
+
+    r = h.refund(slug, cid, 2, new_key("nsf"))
+    expect_409(r, {"insufficient_funds"}, label="refund larger than the wallet balance")
+
+    got = h.get_json(slug, cid)
+    need(got["status"] == "approved" and got["version"] == 2,
+         f"insufficient-funds refund changed the claim: {got!r}")
+    need(h.ledger(slug) == [], "insufficient-funds refund wrote a ledger entry")
+    w = h.wallet(slug)
+    need(w["balance_cents"] == 1000, f"insufficient-funds refund changed the wallet: {w['balance_cents']}")
+    need(w["balance_cents"] >= 0, "wallet went negative after an insufficient-funds attempt")
+    events = [e["event"] for e in h.events(slug, cid)]
+    need(events == ["created", "approved"], f"insufficient-funds refund appended an audit event: {events!r}")
+
+
+@check("wallet_insufficient_funds_after_partial_debits", "wallet")
+def _wallet_insufficient_after_partial(h):
+    """Spent wallet: exactly the remaining balance is allowed, more than that is 409."""
+    slug = h.new_tenant(opening_balance_cents=100_000)
+
+    c1 = h.claim(slug, amount_cents=70_000)
+    need(h.approve(slug, c1["id"], 1).status_code == 200, "setup approve c1 failed")
+    need(h.refund(slug, c1["id"], 2, new_key("pf1")).status_code == 200, "first refund failed")
+    need(h.wallet(slug)["balance_cents"] == 30_000, "balance after first refund wrong")
+
+    c2 = h.claim(slug, amount_cents=50_000)
+    need(h.approve(slug, c2["id"], 1).status_code == 200, "setup approve c2 failed")
+    r = h.refund(slug, c2["id"], 2, new_key("pf2"))
+    expect_409(r, {"insufficient_funds"}, label="refund exceeding the remaining balance")
+    need(h.get_json(slug, c2["id"])["status"] == "approved", "failed refund changed claim 2")
+    need(h.wallet(slug)["balance_cents"] == 30_000, "failed refund changed the balance")
+    need(len(h.ledger(slug)) == 1, "failed refund wrote a ledger entry")
+
+    # Exactly the remaining balance is allowed (the contract rejects only < amount).
+    c3 = h.claim(slug, amount_cents=30_000)
+    need(h.approve(slug, c3["id"], 1).status_code == 200, "setup approve c3 failed")
+    r = h.refund(slug, c3["id"], 2, new_key("pf3"))
+    need(r.status_code == 200,
+         f"refund of exactly the remaining balance HTTP {r.status_code}: {r.content[:200]!r}")
+    need(h.wallet(slug)["balance_cents"] == 0, "balance after exact-balance refund is not zero")
+    need(len(h.ledger(slug)) == 2, f"ledger count {len(h.ledger(slug))}")
+
+
 # ------------------------------ concurrency --------------------------------
 
 @check("concur_same_key_refund", "concurrency")
@@ -1115,6 +1167,61 @@ def _concur_same_key_two_claims(h):
     need(h.wallet(slug)["balance_cents"] == expected_balance, "balance after same-key two-claim race is wrong")
 
 
+@check("concur_overdraft_only_one_refund", "concurrency")
+def _concur_overdraft_only_one_refund(h):
+    """Two approved claims race for a wallet that can only cover one of them."""
+    slug = h.new_tenant(opening_balance_cents=100_000)
+    c1 = h.claim(slug, amount_cents=60_000)
+    c2 = h.claim(slug, amount_cents=60_000)
+    for c in (c1, c2):
+        need(h.approve(slug, c["id"], 1).status_code == 200, "setup approve failed")
+
+    reqs = [
+        {
+            "path": f"/api/claims/{c1['id']}/refund/",
+            "tenant": slug,
+            "body": {"actor": "finance", "expected_version": 2},
+            "idem": new_key("od1"),
+        },
+        {
+            "path": f"/api/claims/{c2['id']}/refund/",
+            "tenant": slug,
+            "body": {"actor": "finance", "expected_version": 2},
+            "idem": new_key("od2"),
+        },
+    ]
+    with sleep_trigger("billing_ledger_entry", "INSERT", DEFAULT_SLEEP_SECONDS):
+        results = run_http_parallel(reqs)
+
+    statuses = summarise_parallel(results)
+    need(statuses.count(200) == 1, f"expected exactly one successful refund, got {statuses}")
+    need(statuses.count(409) == 1, f"expected exactly one 409 loser, got {statuses}")
+    loser = [r for r in results if r["status"] == 409][0]
+    loser_code = ((loser.get("json") or {}).get("error") or {}).get("code")
+    need(loser_code == "insufficient_funds",
+         f"overdraft loser error.code {loser_code!r}, expected 'insufficient_funds'")
+
+    w = h.wallet(slug)
+    need(w["balance_cents"] == 40_000, f"balance after overdraft race: {w['balance_cents']}")
+    need(w["balance_cents"] >= 0, "wallet went negative after overdraft race")
+    ledger = h.ledger(slug)
+    need(len(ledger) == 1, f"ledger count after overdraft race: {len(ledger)}")
+    need(sum(e["amount_cents"] for e in ledger) == -60_000, "ledger sum after overdraft race is wrong")
+
+    s1 = h.get_json(slug, c1["id"])
+    s2 = h.get_json(slug, c2["id"])
+    refunded = [s for s in (s1, s2) if s["status"] == "refunded"]
+    approved = [s for s in (s1, s2) if s["status"] == "approved"]
+    need(len(refunded) == 1 and len(approved) == 1,
+         f"claim states after overdraft race: {s1['status']}, {s2['status']}")
+    need(refunded[0]["version"] == 3, f"winner version after overdraft race: {refunded[0]['version']!r}")
+    need(approved[0]["version"] == 2, f"loser version after overdraft race: {approved[0]['version']!r}")
+    refunded_events = sum(
+        len([e for e in h.events(slug, s["id"]) if e["event"] == "refunded"]) for s in (s1, s2)
+    )
+    need(refunded_events == 1, f"refunded audit events after overdraft race: {refunded_events}")
+
+
 # ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------
@@ -1197,7 +1304,7 @@ def prepare_database(repo, db_name):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="RefundFlow independent acceptance verifier")
-    parser.add_argument("--repo", required=True, help="candidate workspace (contains manage.py)")
+    parser.add_argument("--repo", default=None, help="candidate workspace (contains manage.py); required unless --list")
     parser.add_argument("--json-out", default=None, help="write the machine-readable report here")
     parser.add_argument("--only", default=None, help="comma separated check ids or prefixes")
     parser.add_argument("--list", action="store_true", help="list check ids and exit")
@@ -1209,15 +1316,32 @@ def main(argv=None):
         print(f"total {len(CHECKS)}")
         return 0
 
+    if not args.repo:
+        parser.error("--repo is required (except with --list)")
+
     repo = Path(args.repo).expanduser().resolve()
     if not (repo / "manage.py").exists():
         print(f"error: {repo} does not look like the RefundFlow workspace (no manage.py)", file=sys.stderr)
         return 2
 
     selected = CHECKS
-    if args.only:
+    if args.only is not None:
         prefixes = tuple(p.strip() for p in args.only.split(",") if p.strip())
+        if not prefixes:
+            print("error: --only was given but selected no check ids", file=sys.stderr)
+            return 2
+        unmatched = [p for p in prefixes if not any(c["id"].startswith(p) for c in CHECKS)]
+        if unmatched:
+            print(
+                "error: --only matched no checks for: " + ", ".join(unmatched)
+                + " (use --list to see the check ids)",
+                file=sys.stderr,
+            )
+            return 2
         selected = [c for c in CHECKS if c["id"].startswith(prefixes)]
+        if not selected:
+            print("error: --only selected zero checks", file=sys.stderr)
+            return 2
 
     db_name = os.environ.get("VERIFIER_DB_NAME", "refundflow_verify")
 

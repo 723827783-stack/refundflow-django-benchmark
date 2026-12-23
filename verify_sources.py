@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Verify the provenance manifest of this benchmark repository.
+"""Verify the source-manifest integrity of this benchmark repository.
+
+This is a file-integrity / metadata consistency check: it recomputes SHA-256
+hashes against source-manifest.json and checks the license text. It is NOT an
+authorship attestation — see justification.md for the origin/licensing
+statement.
 
 Checks:
   1. every file listed in source-manifest.json exists and its SHA-256 and size match;
@@ -218,19 +223,20 @@ def verify(verbose: bool = False) -> int:
             print("  ERROR:", e)
 
     print("=" * 66)
-    print("verify_sources.py — provenance / manifest check")
+    print("verify_sources.py — source manifest integrity check (sha256)")
     print("=" * 66)
+    print("(file-integrity check only; not an authorship attestation)")
     print(f"manifest files:        {len(entries)}")
     print(f"files on disk:         {len(on_disk)}")
     print(f"bytes hashed:          {manifest.get('total_bytes', 0)}")
     print(f"sha256 verified:       {max(0, len(entries) - len([e for e in errors if 'mismatch' in e or 'missing' in e]))}/{len(entries)}")
     print(f"license:               {'MIT (ok)' if not any('LICENSE' in e for e in errors) else 'ERROR'}")
     print(f"secret scan:           {scanned} text files scanned, {len([e for e in errors if 'secret' in e])} findings")
-    print(f"origin:                {manifest.get('origin')}")
+    print(f"manifest origin tag:   {manifest.get('origin')}")
     if errors:
         print(f"RESULT: FAIL ({len(errors)} error(s))")
         return 1
-    print("RESULT: OK — manifest, LICENSE and source provenance verified")
+    print("RESULT: OK — manifest hashes match; LICENSE is MIT; no secret patterns found")
     return 0
 
 

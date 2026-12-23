@@ -1,13 +1,13 @@
 {
-  "candidate": "/private/var/folders/fg/zmbjlrrd6rxb8_w3ck37zfdw0000gq/T/refundflow_matrix_initial_zrknfk9p/candidate",
+  "candidate": "/private/var/folders/fg/zmbjlrrd6rxb8_w3ck37zfdw0000gq/T/refundflow_matrix_initial_c10z689j/candidate",
   "database": "refundflow_verify",
   "python": "3.12.16",
   "django": "5.2.20",
-  "total": 36,
-  "passed": 16,
-  "failed": 20,
+  "total": 39,
+  "passed": 18,
+  "failed": 21,
   "result": "FAIL",
-  "seconds": 12.42,
+  "seconds": 13.13,
   "checks": [
     {
       "id": "api_health",
@@ -28,14 +28,14 @@
       "group": "api",
       "ok": true,
       "detail": "",
-      "seconds": 0.01
+      "seconds": 0.0
     },
     {
       "id": "api_expected_version_validation",
       "group": "api",
       "ok": true,
       "detail": "",
-      "seconds": 0.01
+      "seconds": 0.0
     },
     {
       "id": "api_tenant_context",
@@ -77,83 +77,83 @@
       "group": "state",
       "ok": true,
       "detail": "",
-      "seconds": 0.01
+      "seconds": 0.0
     },
     {
       "id": "state_invalid_approve_from_rejected",
       "group": "state",
       "ok": false,
-      "detail": "approve rejected claim: expected HTTP 409, got 200: b'{\"id\": \"06b8873b-ad7b-4f30-8dfa-81a6edd88816\", \"tenant\": \"vf-371bfeaeab\", \"reference\": \"V-8ae58bb39a\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 5000, \"status\": \"approved\", \"version\": 3, \"created_by\": \"system\", \"decided_by\": \"verifier-approver\",'",
-      "seconds": 0.01
+      "detail": "approve rejected claim: expected HTTP 409, got 200: b'{\"id\": \"282ff573-3e92-4cd0-b22f-72883182a632\", \"tenant\": \"vf-8d81a27228\", \"reference\": \"V-c312a1f571\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 5000, \"status\": \"approved\", \"version\": 3, \"created_by\": \"system\", \"decided_by\": \"verifier-approver\",'",
+      "seconds": 0.0
     },
     {
       "id": "state_invalid_reject_from_approved",
       "group": "state",
       "ok": false,
-      "detail": "reject approved claim: expected HTTP 409, got 200: b'{\"id\": \"ffcad171-3eec-40c2-be15-59f05eb53388\", \"tenant\": \"vf-daa126227c\", \"reference\": \"V-927202394b\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 5000, \"status\": \"rejected\", \"version\": 3, \"created_by\": \"system\", \"decided_by\": \"verifier-approver\",'",
-      "seconds": 0.0
+      "detail": "reject approved claim: expected HTTP 409, got 200: b'{\"id\": \"cfc46faa-6c2f-4fcd-aee6-0dc07ab0e159\", \"tenant\": \"vf-5018970307\", \"reference\": \"V-53be5a2acd\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 5000, \"status\": \"rejected\", \"version\": 3, \"created_by\": \"system\", \"decided_by\": \"verifier-approver\",'",
+      "seconds": 0.01
     },
     {
       "id": "state_invalid_approve_from_refunded",
       "group": "state",
       "ok": false,
-      "detail": "approve refunded claim: expected HTTP 409, got 200: b'{\"id\": \"3be6ad6d-ed7e-43bc-bfd3-2aacb2d82387\", \"tenant\": \"vf-baaff57ee1\", \"reference\": \"V-8131d8b78d\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 12500, \"status\": \"approved\", \"version\": 4, \"created_by\": \"system\", \"decided_by\": \"verifier-approver\"'",
+      "detail": "approve refunded claim: expected HTTP 409, got 200: b'{\"id\": \"cebcf859-b9c8-4b1b-a556-ca1252e363c7\", \"tenant\": \"vf-ffba6880bf\", \"reference\": \"V-293e550f71\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 12500, \"status\": \"approved\", \"version\": 4, \"created_by\": \"system\", \"decided_by\": \"verifier-approver\"'",
       "seconds": 0.01
     },
     {
       "id": "state_invalid_reject_from_refunded",
       "group": "state",
       "ok": false,
-      "detail": "reject refunded claim: expected HTTP 409, got 200: b'{\"id\": \"f456de42-43ec-4505-8164-2d1ef108bec8\", \"tenant\": \"vf-ee33fbd17f\", \"reference\": \"V-ba1c8f96ef\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 12500, \"status\": \"rejected\", \"version\": 4, \"created_by\": \"system\", \"decided_by\": \"verifier-approver\"'",
+      "detail": "reject refunded claim: expected HTTP 409, got 200: b'{\"id\": \"a1aeaf69-03e6-41c5-ab80-beda38ddfce1\", \"tenant\": \"vf-dd85246c05\", \"reference\": \"V-f3847eb1e8\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 12500, \"status\": \"rejected\", \"version\": 4, \"created_by\": \"system\", \"decided_by\": \"verifier-approver\"'",
       "seconds": 0.01
     },
     {
       "id": "state_version_conflict_approve",
       "group": "state",
       "ok": false,
-      "detail": "approve expected_version=0: expected HTTP 409, got 200: b'{\"id\": \"c3a13c68-aec7-4128-8037-a0619cb456c7\", \"tenant\": \"vf-2156738f48\", \"reference\": \"V-edcf669372\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 5000, \"status\": \"approved\", \"version\": 2, \"created_by\": \"system\", \"decided_by\": \"verifier-approver\",'",
+      "detail": "approve expected_version=0: expected HTTP 409, got 200: b'{\"id\": \"f09d2355-3fd7-4489-8aaf-41b7ef8c48a5\", \"tenant\": \"vf-6f8082d893\", \"reference\": \"V-b057c422f1\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 5000, \"status\": \"approved\", \"version\": 2, \"created_by\": \"system\", \"decided_by\": \"verifier-approver\",'",
       "seconds": 0.0
     },
     {
       "id": "state_version_conflict_reject",
       "group": "state",
       "ok": false,
-      "detail": "reject expected_version=0: expected HTTP 409, got 200: b'{\"id\": \"caf7ea90-2971-48a7-a387-f4b2bcbbf532\", \"tenant\": \"vf-515526397c\", \"reference\": \"V-c8f23a4187\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 5000, \"status\": \"rejected\", \"version\": 2, \"created_by\": \"system\", \"decided_by\": \"verifier-approver\",'",
+      "detail": "reject expected_version=0: expected HTTP 409, got 200: b'{\"id\": \"7317eca5-88e8-47d3-a3b4-825ed91aeb9b\", \"tenant\": \"vf-a703d8bb46\", \"reference\": \"V-c3aa67cc94\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 5000, \"status\": \"rejected\", \"version\": 2, \"created_by\": \"system\", \"decided_by\": \"verifier-approver\",'",
       "seconds": 0.0
     },
     {
       "id": "state_version_conflict_refund",
       "group": "state",
       "ok": false,
-      "detail": "refund expected_version=1: expected HTTP 409, got 200: b'{\"claim\": {\"id\": \"2490550f-da7b-405c-a332-fd550d1b7d0a\", \"tenant\": \"vf-baa2bb7ab1\", \"reference\": \"V-4ebe097976\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 12500, \"status\": \"refunded\", \"version\": 3, \"created_by\": \"system\", \"decided_by\": \"verifier'",
-      "seconds": 0.01
+      "detail": "refund expected_version=1: expected HTTP 409, got 200: b'{\"claim\": {\"id\": \"8e469f92-7389-42b9-b04d-07588b0b6926\", \"tenant\": \"vf-476a77ecfe\", \"reference\": \"V-db5b09bd7c\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 12500, \"status\": \"refunded\", \"version\": 3, \"created_by\": \"system\", \"decided_by\": \"verifier'",
+      "seconds": 0.0
     },
     {
       "id": "state_stale_reject_after_approve",
       "group": "state",
       "ok": false,
-      "detail": "stale reject after approve: expected HTTP 409, got 200: b'{\"id\": \"08aa7855-b732-405a-921b-966c61319865\", \"tenant\": \"vf-b9972ef72d\", \"reference\": \"V-1384d3362f\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 5000, \"status\": \"rejected\", \"version\": 3, \"created_by\": \"system\", \"decided_by\": \"old-tab\", \"reject_r'",
-      "seconds": 0.01
+      "detail": "stale reject after approve: expected HTTP 409, got 200: b'{\"id\": \"fe206291-ed6c-44bc-8207-5d01a847e6dd\", \"tenant\": \"vf-da29588ef7\", \"reference\": \"V-d72c10309f\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 5000, \"status\": \"rejected\", \"version\": 3, \"created_by\": \"system\", \"decided_by\": \"old-tab\", \"reject_r'",
+      "seconds": 0.0
     },
     {
       "id": "state_stale_approve_after_refund",
       "group": "state",
       "ok": false,
-      "detail": "stale approve after refund: expected HTTP 409, got 200: b'{\"id\": \"2a41ef89-2314-40b3-b01c-5f14ee321b96\", \"tenant\": \"vf-9a5ae69200\", \"reference\": \"V-77a4981d9c\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 12500, \"status\": \"approved\", \"version\": 4, \"created_by\": \"system\", \"decided_by\": \"old-tab\", \"reject_'",
+      "detail": "stale approve after refund: expected HTTP 409, got 200: b'{\"id\": \"762082fe-3a14-44a5-a082-ea249b94949f\", \"tenant\": \"vf-441a74cfb1\", \"reference\": \"V-26d33acfe2\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 12500, \"status\": \"approved\", \"version\": 4, \"created_by\": \"system\", \"decided_by\": \"old-tab\", \"reject_'",
       "seconds": 0.01
     },
     {
       "id": "state_stale_reject_after_refund",
       "group": "state",
       "ok": false,
-      "detail": "stale reject after refund: expected HTTP 409, got 200: b'{\"id\": \"86c7d608-405a-43a2-abd2-8dc528eca9e8\", \"tenant\": \"vf-85665e82bc\", \"reference\": \"V-cdebcb4b80\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 12500, \"status\": \"rejected\", \"version\": 4, \"created_by\": \"system\", \"decided_by\": \"old-tab\", \"reject_'",
+      "detail": "stale reject after refund: expected HTTP 409, got 200: b'{\"id\": \"778cfba1-88ec-456a-a52f-f1ffde46e58b\", \"tenant\": \"vf-1facfa532d\", \"reference\": \"V-325fc2cbe4\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 12500, \"status\": \"rejected\", \"version\": 4, \"created_by\": \"system\", \"decided_by\": \"old-tab\", \"reject_'",
       "seconds": 0.01
     },
     {
       "id": "state_rejected_is_terminal",
       "group": "state",
       "ok": false,
-      "detail": "approve rejected claim: expected HTTP 409, got 200: b'{\"id\": \"46521044-4271-4a49-91c3-6f809e54620d\", \"tenant\": \"vf-e117d2e64c\", \"reference\": \"V-4c78169930\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 5000, \"status\": \"approved\", \"version\": 3, \"created_by\": \"system\", \"decided_by\": \"verifier-approver\",'",
+      "detail": "approve rejected claim: expected HTTP 409, got 200: b'{\"id\": \"274eb286-b8f3-4f14-ae56-0f5e53d0a7ab\", \"tenant\": \"vf-c3f254f9cc\", \"reference\": \"V-d4a7c203cd\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 5000, \"status\": \"approved\", \"version\": 3, \"created_by\": \"system\", \"decided_by\": \"verifier-approver\",'",
       "seconds": 0.0
     },
     {
@@ -161,7 +161,7 @@
       "group": "idem",
       "ok": true,
       "detail": "",
-      "seconds": 0.01
+      "seconds": 0.0
     },
     {
       "id": "idem_sequential_replay",
@@ -181,14 +181,14 @@
       "id": "idem_key_reuse_other_claim",
       "group": "idem",
       "ok": false,
-      "detail": "idempotency key reuse on another claim: expected HTTP 409, got 200: b'{\"claim\": {\"id\": \"e009e9c6-9468-4a77-8a9b-6a2400c9e737\", \"tenant\": \"vf-8815bd06fd\", \"reference\": \"V-66a375c410\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 20000, \"status\": \"refunded\", \"version\": 3, \"created_by\": \"system\", \"decided_by\": \"verifier'",
+      "detail": "idempotency key reuse on another claim: expected HTTP 409, got 200: b'{\"claim\": {\"id\": \"488b9feb-5170-4f9e-a709-dd2bff892a61\", \"tenant\": \"vf-c79514b555\", \"reference\": \"V-3a2a74b192\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 20000, \"status\": \"refunded\", \"version\": 3, \"created_by\": \"system\", \"decided_by\": \"verifier'",
       "seconds": 0.01
     },
     {
       "id": "idem_new_key_after_refund",
       "group": "idem",
       "ok": false,
-      "detail": "new key on refunded claim: expected HTTP 409, got 200: b'{\"claim\": {\"id\": \"f1fbcded-ed3f-476a-b39d-088842570dfa\", \"tenant\": \"vf-f3f5e8c193\", \"reference\": \"V-238ded98c4\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 12500, \"status\": \"refunded\", \"version\": 3, \"created_by\": \"system\", \"decided_by\": \"finance\"'",
+      "detail": "new key on refunded claim: expected HTTP 409, got 200: b'{\"claim\": {\"id\": \"1791f3aa-7ddf-43de-bd38-b1ea21e0879f\", \"tenant\": \"vf-d1019da41a\", \"reference\": \"V-1b6110ac0e\", \"customer_name\": \"Verifier Customer\", \"description\": \"verifier generated claim\", \"amount_cents\": 12500, \"status\": \"refunded\", \"version\": 3, \"created_by\": \"system\", \"decided_by\": \"finance\"'",
       "seconds": 0.01
     },
     {
@@ -203,7 +203,7 @@
       "group": "idem",
       "ok": true,
       "detail": "",
-      "seconds": 0.03
+      "seconds": 0.01
     },
     {
       "id": "wallet_ledger_invariant_mixed_flow",
@@ -213,17 +213,31 @@
       "seconds": 0.02
     },
     {
+      "id": "wallet_insufficient_funds_no_side_effects",
+      "group": "wallet",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.01
+    },
+    {
+      "id": "wallet_insufficient_funds_after_partial_debits",
+      "group": "wallet",
+      "ok": true,
+      "detail": "",
+      "seconds": 0.02
+    },
+    {
       "id": "concur_same_key_refund",
       "group": "concurrency",
       "ok": false,
-      "detail": "successful requests reported different ledger entries: ['ea9770c7-ddbc-4229-b5e0-04c4ea23f326', '95eb6fb7-543c-4749-bca6-1330b4dca147', 'e697984a-055a-463e-8378-9b468f8acc23', '390f1e7b-82e5-4561-8986-55e6b01e34b2', '5cbf34b4-ab83-4b5e-87ec-882d274f1cb9', 'fd88125d-3871-47d4-87df-a9897a45d592']",
+      "detail": "successful requests reported different ledger entries: ['703b0b97-40d0-4ed2-a2f1-4364fc5c8653', '87ef0403-01a2-4e37-adef-fd148619ed75', '844d0f39-dce8-4394-ac93-a8e5a55d79e7', '62ccf7c6-926e-4180-b860-38b32b165ac4', '97345ac0-05c1-4849-afc0-34f66ef5530d', '3cbc8ba1-aa6d-490e-9c3b-f49236b5362f']",
       "seconds": 2.15
     },
     {
       "id": "concur_multiprocess_refund",
       "group": "concurrency",
       "ok": false,
-      "detail": "multi-process winners disagree on ledger entry: ['9cb057eb-8f3c-4bb4-854f-0b3df5b6bc5f', 'd7b47f5d-ad68-46f5-bd3f-8a29ee6c9a7c', '744eb5c4-32b5-4fe1-8d89-2768bb883a45', '57e0fa0b-58d7-4c30-aa19-8b2a75d35780']",
+      "detail": "multi-process winners disagree on ledger entry: ['ec58317d-e696-4e44-9ba1-493312e5c4fe', '829706dc-dd4d-40eb-8021-beb4a6e26b08', 'd4ee9970-f0f2-44f2-99e3-90eca0d530e1', '8fdaf291-d190-4ebe-a474-047944988d1c']",
       "seconds": 1.82
     },
     {
@@ -231,27 +245,27 @@
       "group": "concurrency",
       "ok": false,
       "detail": "expected exactly one 200, got [200, 200, 200, 200, 200, 200]",
-      "seconds": 2.15
+      "seconds": 2.16
     },
     {
       "id": "concur_approve_storm",
       "group": "concurrency",
       "ok": false,
       "detail": "expected exactly one approve to win, got [200, 200, 200, 200, 200, 200]",
-      "seconds": 2.14
+      "seconds": 2.15
     },
     {
       "id": "concur_approve_vs_reject",
       "group": "concurrency",
       "ok": false,
       "detail": "expected exactly one winner, got [200, 200, 200, 200, 200, 200]",
-      "seconds": 2.14
+      "seconds": 2.15
     },
     {
       "id": "concur_two_claims_wallet",
       "group": "concurrency",
       "ok": false,
-      "detail": "lost wallet update: balance 977778",
+      "detail": "lost wallet update: balance 988889",
       "seconds": 0.73
     },
     {
@@ -259,8 +273,15 @@
       "group": "concurrency",
       "ok": false,
       "detail": "same key on two claims: expected one winner, got [200, 200]",
-      "seconds": 0.72
+      "seconds": 0.73
+    },
+    {
+      "id": "concur_overdraft_only_one_refund",
+      "group": "concurrency",
+      "ok": false,
+      "detail": "expected exactly one successful refund, got [200, 200]",
+      "seconds": 0.73
     }
   ],
-  "generated_at": "2026-12-23T01:45:19Z"
+  "generated_at": "2026-12-23T02:47:47Z"
 }

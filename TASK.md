@@ -7,7 +7,7 @@
 | **Difficulty** | medium |
 | **Starter workspace** | [`initial/`](initial/) |
 | **Reference solution** | [`solution/fix.patch`](solution/fix.patch) (applies to `initial/` with `git apply`) |
-| **Independent verifier** | [`verifier/verify.py`](verifier/verify.py) — 36 checks, black-box HTTP + real concurrency |
+| **Independent verifier** | [`verifier/verify.py`](verifier/verify.py) — 39 checks, black-box HTTP + real concurrency |
 | **Result matrix** | [`matrix.md`](matrix.md) |
 | **Repository** | https://github.com/723827783-stack/refundflow-django-benchmark |
 
@@ -103,6 +103,9 @@ through the public HTTP API only.
    `expected_version` equals the claim's current `version`; otherwise
    `409 version_conflict` with **no side effects** (no state change, no
    version bump, no ledger entry, no wallet change, no audit event).
+   If `expected_version` is stale **and** the current status forbids the
+   action, either `409 version_conflict` or `409 invalid_transition` is
+   acceptable (the same rule as `initial/docs/API.md`).
 3. A successful transition bumps `version` by exactly 1. When several
    requests with the same `expected_version` race, at most one may succeed.
 4. A stale request can never move a terminal claim back to an earlier state.
@@ -137,22 +140,30 @@ through the public HTTP API only.
     debited: final `wallet.balance_cents == opening_balance_cents − Σ refunded`.
     `wallet.balance_cents == opening_balance_cents + SUM(ledger.amount_cents)`
     and `wallet.balance_cents >= 0` always hold.
-12. Each successful transition appends exactly one audit event
+12. A refund whose amount exceeds the wallet balance must be rejected with
+    `409 insufficient_funds` and **no side effects** (claim stays `approved`,
+    version unchanged, no ledger entry, no audit event, balance unchanged).
+    The same holds after earlier debits; a balance exactly equal to the
+    amount is allowed. Two simultaneous refunds that together exceed the
+    balance must let exactly one through (the other gets
+    `409 insufficient_funds`) and must never make `wallet.balance_cents`
+    negative.
+13. Each successful transition appends exactly one audit event
     (`approved` / `rejected` / `refunded`); failed requests and replays append
     none. `GET /api/claims/{id}/events/` lists them in order.
-13. Tenant isolation is preserved: another tenant's claim is `404`, lists and
+14. Tenant isolation is preserved: another tenant's claim is `404`, lists and
     money endpoints are tenant-scoped.
-14. All existing API shapes, error codes, model/field names and table names
+15. All existing API shapes, error codes, model/field names and table names
     stay as documented; schema changes need a migration.
 
 **D. General**
 
-15. No 5xx responses under any of the above races; no deadlocks.
-16. The fix must live in the application/database layer — several application
+16. No 5xx responses under any of the above races; no deadlocks.
+17. The fix must live in the application/database layer — several application
     workers share one PostgreSQL database (a process-local lock is not
     sufficient). Any mechanism is accepted: row locks, conditional updates,
     advisory locks, unique constraints, or a combination.
-17. Existing functional behavior (creation, validation, reject flow,
+18. Existing functional behavior (creation, validation, reject flow,
     insufficient-funds handling, tenant isolation, ledger/events endpoints)
     keeps working.
 
@@ -160,10 +171,19 @@ through the public HTTP API only.
 
 The starter workspace lives in `initial/`. Work on a copy of it.
 
+**Every block below starts at the repository root** — the directory that
+contains `initial/`, `solution/` and `verifier/` (replace
+`<repository-root>` with its path). If a previous block left you inside
+`initial/`, `cd <repository-root>` first: the `cp -R initial ...` commands
+below are relative to the repository root, not to `initial/`.
+
+### 1) Set up the starter workspace
+
 ```bash
+cd <repository-root>
 cd initial
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt            # Django, psycopg, pgserver (optional)
+pip install -r requirements-dev.txt            # pinned Django, psycopg, pgserver
 
 # PostgreSQL — choose ONE:
 docker compose up -d                           # (a) postgres:16 on 127.0.0.1:5432
@@ -174,25 +194,31 @@ eval "$(python scripts/dev_postgres.py --export)"   # (b) bundled pgserver, no D
 python manage.py migrate
 python manage.py seed_demo                      # optional demo data
 python manage.py test billing                  # visible tests: 13 pass, 4 fail on starter
+cd <repository-root>                           # back to the repository root
 ```
 
-Apply the reference solution to a fresh copy to see the expected end state:
+### 2) Try the reference solution on a fresh copy
 
 ```bash
+cd <repository-root>
 cp -R initial /tmp/refundflow-fixed
 git -C /tmp/refundflow-fixed apply "$PWD/solution/fix.patch"
-python verifier/verify.py --repo /tmp/refundflow-fixed    # -> PASS 36/36
+python verifier/verify.py --repo /tmp/refundflow-fixed    # -> PASS 39/39
 ```
 
-Run the independent acceptance verifier (from the repository root, with the
-PostgreSQL env exported; `VERIFIER_DB_NAME` defaults to `refundflow_verify` and
-is dropped/recreated on every run):
+### 3) Run the independent acceptance verifier
 
 ```bash
-python verifier/verify.py --repo initial                      # -> FAIL 16/36
-python verifier/verify.py --repo <your-fixed-workspace>       # -> PASS 36/36 when solved
-python scripts/run_matrix.py                                  # all 9 cases, see matrix.md
+cd <repository-root>
+python verifier/verify.py --repo initial                      # -> FAIL 18/39
+python verifier/verify.py --repo <your-fixed-workspace>       # -> PASS 39/39 when solved
+python scripts/run_matrix.py                                  # all 10 cases, see matrix.md
 ```
+
+The verifier needs PostgreSQL. With `PGHOST` unset it starts a temporary
+bundled pgserver (installed by `requirements-dev.txt`); otherwise it uses the
+standard `PGHOST/PGPORT/PGUSER/PGPASSWORD` variables. `VERIFIER_DB_NAME`
+defaults to `refundflow_verify` and is dropped/recreated on every run.
 
 ## Deliverable
 

@@ -82,9 +82,10 @@ authorised to grant this license.
 
 * [`source-manifest.json`](source-manifest.json) lists every authored file
   (path, size, `sha256`), the manifest metadata, and the exclusion list.
-* [`verify_sources.py`](verify_sources.py) recomputes all`sha256` values,
+* [`verify_sources.py`](verify_sources.py) recomputes all `sha256` values,
   checks for missing/unlisted files, verifies the LICENSE and manifest
   metadata, and runs a small secret-pattern scan. Exit code 0 = pass.
+  This is a file-integrity check only — it is not an authorship attestation.
 
 ```bash
 python verify_sources.py

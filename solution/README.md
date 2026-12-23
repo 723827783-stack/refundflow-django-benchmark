@@ -4,7 +4,7 @@
 ```bash
 cp -R initial /tmp/refundflow-fixed
 git -C /tmp/refundflow-fixed apply "$PWD/solution/fix.patch"
-python verifier/verify.py --repo /tmp/refundflow-fixed     # 36/36 PASS
+python verifier/verify.py --repo /tmp/refundflow-fixed     # 39/39 PASS
 ```
 
 ## What it changes
@@ -53,5 +53,5 @@ database invariant:
   means a stale request gets `409` and changes nothing; the version can only
   advance by +1 per committed transition.
 
-Verified: 36/36 verifier checks, 17/17 visible tests, 4.4 s on the reference
+Verified: 39/39 verifier checks, 17/17 visible tests, 4.4 s on the reference
 run (see `../verification-log.txt`, `../verification-artifacts/02-reference.json`).

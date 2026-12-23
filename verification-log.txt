@@ -1,10 +1,11 @@
 RefundFlow benchmark item — verification log (ClawHunt #19464)
-Generated: 2026-12-23T01:44:40Z (UTC)
-Repo root: /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464
+Generated: 2026-12-23T02:47:06Z (UTC)
+Paths are shown as placeholders: $REPO = repository root, $PYTHON = the fresh venv
+interpreter created from initial/requirements-dev.txt, $PGHOST = local PostgreSQL socket.
 Every command below was executed in this environment; output is captured verbatim (stdout+stderr).
 
 ================================================================================
-0. Environment
+0. Environment (fresh venv from initial/requirements-dev.txt)
 ================================================================================
 
 $ uname -srm; sw_vers -productVersion 2>/dev/null || true
@@ -12,11 +13,11 @@ Darwin 27.2.0 arm64
 27.2.1
 [exit 0]
 
-$ /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/.venv312/bin/python --version
+$ $PYTHON --version
 Python 3.12.16
 [exit 0]
 
-$ /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/.venv312/bin/python -m pip list 2>/dev/null | grep -Ei '^(Django|psycopg|psycopg-binary|pgserver|asgiref|sqlparse) '
+$ $PYTHON -m pip list 2>/dev/null | grep -Ei '^(Django|psycopg|psycopg-binary|pgserver|asgiref|sqlparse) '
 asgiref           3.14.0
 Django            5.2.20
 pgserver          0.1.4
@@ -25,30 +26,24 @@ psycopg-binary    3.3.10
 sqlparse          0.6.1
 [exit 0]
 
-$ eval "$(/Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/.venv312/bin/python initial/scripts/dev_postgres.py --export)" && echo "PGHOST=$PGHOST PGPORT=$PGPORT PGUSER=$PGUSER PGDATABASE=$PGDATABASE"
-PGHOST=/Users/baobao/Library/Caches/TemporaryItems/python_PostgresServer/37fb55c278 PGPORT=5432 PGUSER=postgres PGDATABASE=refundflow
+$ eval "$($PYTHON initial/scripts/dev_postgres.py --export)" && echo "PGHOST=$PGHOST PGPORT=$PGPORT PGUSER=$PGUSER PGDATABASE=$PGDATABASE" && $PYTHON -c "import psycopg,os; c=psycopg.connect(host=os.environ['PGHOST'],port=os.environ['PGPORT'],user=os.environ['PGUSER'],dbname=os.environ['PGDATABASE']); print(c.execute('select version()').fetchone()[0])"
+PGHOST=$PGHOST PGPORT=5432 PGUSER=postgres PGDATABASE=refundflow
+PostgreSQL 16.2 on aarch64-apple-darwin23.5.0, compiled by Apple clang version 15.0.0 (clang-1500.0.40.1), 64-bit
 [exit 0]
-
-$ /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/.venv312/bin/python -c "import psycopg,os; c=psycopg.connect(host=os.environ['PGHOST'],port=os.environ['PGPORT'],user=os.environ['PGUSER'],dbname=os.environ['PGDATABASE']); print(c.execute('select version()').fetchone()[0])"
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-  File "<frozen os>", line 715, in __getitem__
-KeyError: 'PGHOST'
-[exit 1]
 
 ================================================================================
 1. Fresh dev database: drop/create refundflow, migrate, seed_demo, Django check
 ================================================================================
 
-$ /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/.venv312/bin/python -c "import psycopg,os; c=psycopg.connect(host=os.environ['PGHOST'],port=os.environ['PGPORT'],user=os.environ['PGUSER'],dbname='postgres',autocommit=True); c.execute('DROP DATABASE IF EXISTS refundflow WITH (FORCE)'); c.execute('CREATE DATABASE refundflow'); print('recreated database refundflow')"
+$ $PYTHON -c "import psycopg,os; c=psycopg.connect(host=os.environ['PGHOST'],port=os.environ['PGPORT'],user=os.environ['PGUSER'],dbname='postgres',autocommit=True); c.execute('DROP DATABASE IF EXISTS refundflow WITH (FORCE)'); c.execute('CREATE DATABASE refundflow'); print('recreated database refundflow')"
 recreated database refundflow
 [exit 0]
 
-$ cd /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/initial && /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/.venv312/bin/python manage.py check
+$ cd $REPO/initial && $PYTHON manage.py check
 System check identified no issues (0 silenced).
 [exit 0]
 
-$ cd /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/initial && /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/.venv312/bin/python manage.py migrate --noinput | tail -6
+$ cd $REPO/initial && $PYTHON manage.py migrate --noinput | tail -6
   Applying auth.0008_alter_user_username_max_length... OK
   Applying auth.0009_alter_user_last_name_max_length... OK
   Applying auth.0010_alter_group_name_max_length... OK
@@ -57,7 +52,7 @@ $ cd /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026
   Applying billing.0001_initial... OK
 [exit 0]
 
-$ cd /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/initial && /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/.venv312/bin/python manage.py seed_demo
+$ cd $REPO/initial && $PYTHON manage.py seed_demo
 seed_demo complete: 5 new claim(s) created
 [exit 0]
 
@@ -65,14 +60,14 @@ seed_demo complete: 5 new claim(s) created
 2. Visible tests on the starter workspace (expected: 4 incident reproductions FAIL, 13 pass)
 ================================================================================
 
-$ cd /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/initial && /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/.venv312/bin/python manage.py test billing -v 1 2>&1 | tail -45
+$ cd $REPO/initial && $PYTHON manage.py test billing -v 1 2>&1 | tail -45
 Creating test database for alias 'default'...
 .............FFFF
 ======================================================================
 FAIL: test_concurrent_approvals_have_a_single_winner (billing.tests.test_reported_bugs.ConcurrencyReproductionTests.test_concurrent_approvals_have_a_single_winner)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/initial/billing/tests/test_reported_bugs.py", line 98, in test_concurrent_approvals_have_a_single_winner
+  File "$REPO/initial/billing/tests/test_reported_bugs.py", line 98, in test_concurrent_approvals_have_a_single_winner
     self.assertEqual(statuses.count(200), 1, statuses)
 AssertionError: 5 != 1 : [200, 200, 200, 200, 200]
 
@@ -80,147 +75,152 @@ AssertionError: 5 != 1 : [200, 200, 200, 200, 200]
 FAIL: test_concurrent_same_key_refund_creates_one_ledger_entry (billing.tests.test_reported_bugs.ConcurrencyReproductionTests.test_concurrent_same_key_refund_creates_one_ledger_entry)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/initial/billing/tests/test_reported_bugs.py", line 83, in test_concurrent_same_key_refund_creates_one_ledger_entry
+  File "$REPO/initial/billing/tests/test_reported_bugs.py", line 83, in test_concurrent_same_key_refund_creates_one_ledger_entry
     self.assertEqual(ledger["count"], 1, [e["idempotency_key"] for e in ledger["results"]])
-AssertionError: 5 != 1 : ['race-84d4dc9c9957458c91f64171de08692a', 'race-84d4dc9c9957458c91f64171de08692a', 'race-84d4dc9c9957458c91f64171de08692a', 'race-84d4dc9c9957458c91f64171de08692a', 'race-84d4dc9c9957458c91f64171de08692a']
+AssertionError: 5 != 1 : ['race-b78f43a9391f406bae229d83d12f0acd', 'race-b78f43a9391f406bae229d83d12f0acd', 'race-b78f43a9391f406bae229d83d12f0acd', 'race-b78f43a9391f406bae229d83d12f0acd', 'race-b78f43a9391f406bae229d83d12f0acd']
 
 ======================================================================
 FAIL: test_stale_approve_does_not_reopen_refunded_claim (billing.tests.test_reported_bugs.StateRollbackReproductionTests.test_stale_approve_does_not_reopen_refunded_claim)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/initial/billing/tests/test_reported_bugs.py", line 52, in test_stale_approve_does_not_reopen_refunded_claim
+  File "$REPO/initial/billing/tests/test_reported_bugs.py", line 52, in test_stale_approve_does_not_reopen_refunded_claim
     self.assertEqual(resp.status_code, 409, resp.content)
-AssertionError: 200 != 409 : b'{"id": "dc8575c3-2ea2-4455-9270-cba1162a0e1f", "tenant": "t-dbe376ee5d", "reference": "REF-9f34c36d", "customer_name": "Test Customer", "description": "", "amount_cents": 12500, "status": "approved", "version": 4, "created_by": "system", "decided_by": "old-tab", "reject_reason": "", "refunded_at": "2026-12-23T01:44:47.018599+00:00", "created_at": "2026-12-23T01:44:47.014981+00:00", "updated_at": "2026-12-23T01:44:47.020027+00:00"}'
+AssertionError: 200 != 409 : b'{"id": "5d82e0b2-b0b8-4e66-a880-9b6278d5be5d", "tenant": "t-bbfeab1d75", "reference": "REF-da710a7f", "customer_name": "Test Customer", "description": "", "amount_cents": 12500, "status": "approved", "version": 4, "created_by": "system", "decided_by": "old-tab", "reject_reason": "", "refunded_at": "2026-12-23T02:47:13.130823+00:00", "created_at": "2026-12-23T02:47:13.125238+00:00", "updated_at": "2026-12-23T02:47:13.132352+00:00"}'
 
 ======================================================================
 FAIL: test_stale_reject_does_not_revert_refunded_claim (billing.tests.test_reported_bugs.StateRollbackReproductionTests.test_stale_reject_does_not_revert_refunded_claim)
 An old 'reject' request (expected_version=1) lands after the refund.
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/initial/billing/tests/test_reported_bugs.py", line 44, in test_stale_reject_does_not_revert_refunded_claim
+  File "$REPO/initial/billing/tests/test_reported_bugs.py", line 44, in test_stale_reject_does_not_revert_refunded_claim
     self.assertEqual(resp.status_code, 409, resp.content)
-AssertionError: 200 != 409 : b'{"id": "5a6396bd-98bf-40ca-8974-6332a7b7b9ee", "tenant": "t-378d4e0f71", "reference": "REF-b5ddaf99", "customer_name": "Test Customer", "description": "", "amount_cents": 12500, "status": "rejected", "version": 4, "created_by": "system", "decided_by": "old-tab", "reject_reason": "stale click", "refunded_at": "2026-12-23T01:44:47.046504+00:00", "created_at": "2026-12-23T01:44:47.042691+00:00", "updated_at": "2026-12-23T01:44:47.047637+00:00"}'
+AssertionError: 200 != 409 : b'{"id": "9be98115-e124-4ffe-b913-54cc2c25d741", "tenant": "t-ce36452bc2", "reference": "REF-0cea5125", "customer_name": "Test Customer", "description": "", "amount_cents": 12500, "status": "rejected", "version": 4, "created_by": "system", "decided_by": "old-tab", "reject_reason": "stale click", "refunded_at": "2026-12-23T02:47:13.165176+00:00", "created_at": "2026-12-23T02:47:13.161331+00:00", "updated_at": "2026-12-23T02:47:13.166719+00:00"}'
 
 ----------------------------------------------------------------------
-Ran 17 tests in 4.242s
+Ran 17 tests in 4.272s
 
 FAILED (failures=4)
 Destroying test database for alias 'default'...
 Found 17 test(s).
 System check identified no issues (0 silenced).
-[exit 0]
+[exit 1]
 
 ================================================================================
-3. Independent verifier against the starter workspace -> expected FAIL 16/36
+3. Independent verifier against the starter workspace -> expected FAIL 18/39
 ================================================================================
 
-$ cd /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464 && /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/.venv312/bin/python verifier/verify.py --repo initial --json-out verification-artifacts/01-initial.json
+$ cd $REPO && $PYTHON verifier/verify.py --repo initial --json-out verification-artifacts/01-initial.json
 ========================================================================
 RefundFlow independent acceptance verifier
-candidate: /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/initial
+candidate: $REPO/initial
 database:  refundflow_verify
 ========================================================================
 python 3.12.16, Django 5.2.20
-checks: 36
+checks: 39
 
 [api        ] PASS api_health  (0.01s)
 [api        ] PASS api_create_get_list  (0.01s)
-[api        ] PASS api_create_validation  (0.01s)
+[api        ] PASS api_create_validation  (0.00s)
 [api        ] PASS api_expected_version_validation  (0.00s)
 [api        ] PASS api_tenant_context  (0.00s)
 [api        ] PASS api_tenant_isolation  (0.01s)
-[api        ] PASS api_reject_happy_path  (0.00s)
+[api        ] PASS api_reject_happy_path  (0.01s)
 [api        ] PASS api_events_shape  (0.01s)
 [state      ] PASS state_approve_then_refund_happy_path  (0.01s)
-[state      ] PASS state_invalid_pending_refund  (0.01s)
-[state      ] FAIL state_invalid_approve_from_rejected  (0.01s)
-           -> approve rejected claim: expected HTTP 409, got 200: b'{"id": "65612f57-b9e3-4cfa-bb35-8c999dc3a511", "tenant": "vf-baeae028bb", "reference": "V-7ca0fbb492", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 5000, "status": "approved", "version": 3, "created_by": "system", "decided_by": "verifier-approver",'
+[state      ] PASS state_invalid_pending_refund  (0.00s)
+[state      ] FAIL state_invalid_approve_from_rejected  (0.00s)
+           -> approve rejected claim: expected HTTP 409, got 200: b'{"id": "31533471-933b-4e0f-b31d-325ec73d857b", "tenant": "vf-c8d4044e8f", "reference": "V-965c5b54d9", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 5000, "status": "approved", "version": 3, "created_by": "system", "decided_by": "verifier-approver",'
 [state      ] FAIL state_invalid_reject_from_approved  (0.01s)
-           -> reject approved claim: expected HTTP 409, got 200: b'{"id": "0269dcb1-49b0-494d-9a15-7915c20e7402", "tenant": "vf-1d3a1008a7", "reference": "V-c174c991d9", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 5000, "status": "rejected", "version": 3, "created_by": "system", "decided_by": "verifier-approver",'
+           -> reject approved claim: expected HTTP 409, got 200: b'{"id": "9d8af339-34a7-43b1-9439-4391c10835a1", "tenant": "vf-c488557eb8", "reference": "V-81d4252a3a", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 5000, "status": "rejected", "version": 3, "created_by": "system", "decided_by": "verifier-approver",'
 [state      ] FAIL state_invalid_approve_from_refunded  (0.01s)
-           -> approve refunded claim: expected HTTP 409, got 200: b'{"id": "a1a6050c-b8d4-4498-8076-2e59b0922748", "tenant": "vf-ef152bfdae", "reference": "V-9f726be894", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 12500, "status": "approved", "version": 4, "created_by": "system", "decided_by": "verifier-approver"'
+           -> approve refunded claim: expected HTTP 409, got 200: b'{"id": "02bbd3ac-d00d-43d3-8c12-817dbba1a74c", "tenant": "vf-93f1a9c4a3", "reference": "V-f5ca691f52", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 12500, "status": "approved", "version": 4, "created_by": "system", "decided_by": "verifier-approver"'
 [state      ] FAIL state_invalid_reject_from_refunded  (0.01s)
-           -> reject refunded claim: expected HTTP 409, got 200: b'{"id": "8e7dc369-4e70-4a2e-8e56-cf91375c4087", "tenant": "vf-89be6f1444", "reference": "V-224258fc15", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 12500, "status": "rejected", "version": 4, "created_by": "system", "decided_by": "verifier-approver"'
-[state      ] FAIL state_version_conflict_approve  (0.01s)
-           -> approve expected_version=0: expected HTTP 409, got 200: b'{"id": "927652ad-4049-4c1b-aeb2-ddff3b98f8be", "tenant": "vf-f145047bde", "reference": "V-cc37bb5cb6", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 5000, "status": "approved", "version": 2, "created_by": "system", "decided_by": "verifier-approver",'
-[state      ] FAIL state_version_conflict_reject  (0.01s)
-           -> reject expected_version=0: expected HTTP 409, got 200: b'{"id": "586fbb28-cb00-4842-b04e-6920520a0b84", "tenant": "vf-b10e4a1b98", "reference": "V-4bbb47f3b5", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 5000, "status": "rejected", "version": 2, "created_by": "system", "decided_by": "verifier-approver",'
-[state      ] FAIL state_version_conflict_refund  (0.01s)
-           -> refund expected_version=1: expected HTTP 409, got 200: b'{"claim": {"id": "7719fde1-297f-4026-b09d-26691cd77fff", "tenant": "vf-1f65a4b79c", "reference": "V-13c5ff56cf", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 12500, "status": "refunded", "version": 3, "created_by": "system", "decided_by": "verifier'
-[state      ] FAIL state_stale_reject_after_approve  (0.01s)
-           -> stale reject after approve: expected HTTP 409, got 200: b'{"id": "04d23028-d3b4-4d64-8d1d-573b2cdd19b7", "tenant": "vf-a8a3cd6e6e", "reference": "V-d5e5c5c9ed", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 5000, "status": "rejected", "version": 3, "created_by": "system", "decided_by": "old-tab", "reject_r'
+           -> reject refunded claim: expected HTTP 409, got 200: b'{"id": "eb5dc888-cdcd-46dc-b8e6-8b66b1f84838", "tenant": "vf-557d1c94f7", "reference": "V-5d4c30dd9d", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 12500, "status": "rejected", "version": 4, "created_by": "system", "decided_by": "verifier-approver"'
+[state      ] FAIL state_version_conflict_approve  (0.00s)
+           -> approve expected_version=0: expected HTTP 409, got 200: b'{"id": "c13d6dfd-e657-47f6-824a-a748ecb349f9", "tenant": "vf-c03de47533", "reference": "V-833cd603eb", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 5000, "status": "approved", "version": 2, "created_by": "system", "decided_by": "verifier-approver",'
+[state      ] FAIL state_version_conflict_reject  (0.00s)
+           -> reject expected_version=0: expected HTTP 409, got 200: b'{"id": "f14e4a93-ab0e-4d6b-ab55-5fb07325334f", "tenant": "vf-6756acea95", "reference": "V-28198b024a", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 5000, "status": "rejected", "version": 2, "created_by": "system", "decided_by": "verifier-approver",'
+[state      ] FAIL state_version_conflict_refund  (0.00s)
+           -> refund expected_version=1: expected HTTP 409, got 200: b'{"claim": {"id": "88a43ab6-d5ff-462f-9ca4-d51be59254af", "tenant": "vf-c699ea1dd2", "reference": "V-01492047f5", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 12500, "status": "refunded", "version": 3, "created_by": "system", "decided_by": "verifier'
+[state      ] FAIL state_stale_reject_after_approve  (0.00s)
+           -> stale reject after approve: expected HTTP 409, got 200: b'{"id": "3e7dd0f3-8cc2-497f-b6b5-0b20217e78ee", "tenant": "vf-faa1eb2969", "reference": "V-ca06205d54", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 5000, "status": "rejected", "version": 3, "created_by": "system", "decided_by": "old-tab", "reject_r'
 [state      ] FAIL state_stale_approve_after_refund  (0.01s)
-           -> stale approve after refund: expected HTTP 409, got 200: b'{"id": "5f19f3ea-ab23-4a41-920d-360d9cec24f1", "tenant": "vf-8232ca22e3", "reference": "V-3c8eae1e21", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 12500, "status": "approved", "version": 4, "created_by": "system", "decided_by": "old-tab", "reject_'
+           -> stale approve after refund: expected HTTP 409, got 200: b'{"id": "49b88bea-4d19-405a-b3f1-f55dc9b59293", "tenant": "vf-3d95de94a7", "reference": "V-ed7fcde861", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 12500, "status": "approved", "version": 4, "created_by": "system", "decided_by": "old-tab", "reject_'
 [state      ] FAIL state_stale_reject_after_refund  (0.01s)
-           -> stale reject after refund: expected HTTP 409, got 200: b'{"id": "c8446fec-5841-4c3a-b464-10a85d835fc4", "tenant": "vf-0d44fe8087", "reference": "V-fb98b2d65f", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 12500, "status": "rejected", "version": 4, "created_by": "system", "decided_by": "old-tab", "reject_'
+           -> stale reject after refund: expected HTTP 409, got 200: b'{"id": "c1fe401e-205e-4f04-8b2f-1e71c6eab688", "tenant": "vf-17bee6b914", "reference": "V-6b34a6857c", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 12500, "status": "rejected", "version": 4, "created_by": "system", "decided_by": "old-tab", "reject_'
 [state      ] FAIL state_rejected_is_terminal  (0.00s)
-           -> approve rejected claim: expected HTTP 409, got 200: b'{"id": "a91c43a4-3e7b-4166-8d27-0318c3ad0e29", "tenant": "vf-2e69eff0b8", "reference": "V-e607ba35bf", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 5000, "status": "approved", "version": 3, "created_by": "system", "decided_by": "verifier-approver",'
+           -> approve rejected claim: expected HTTP 409, got 200: b'{"id": "deac90f0-53fb-4f45-89a9-c1b260ae7b53", "tenant": "vf-694838205f", "reference": "V-1d95d257ce", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 5000, "status": "approved", "version": 3, "created_by": "system", "decided_by": "verifier-approver",'
 [idem       ] PASS idem_missing_key  (0.00s)
 [idem       ] PASS idem_sequential_replay  (0.01s)
 [idem       ] PASS idem_replay_accepts_stale_expected_version  (0.01s)
 [idem       ] FAIL idem_key_reuse_other_claim  (0.01s)
-           -> idempotency key reuse on another claim: expected HTTP 409, got 200: b'{"claim": {"id": "5f4bdcd1-c8b3-47f7-b238-6e454edfbcfa", "tenant": "vf-cae32d2dc4", "reference": "V-b6c7784339", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 20000, "status": "refunded", "version": 3, "created_by": "system", "decided_by": "verifier'
+           -> idempotency key reuse on another claim: expected HTTP 409, got 200: b'{"claim": {"id": "124eea56-48e6-4a7d-b657-a0640ab51efc", "tenant": "vf-3116d4cd8f", "reference": "V-a831ba972a", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 20000, "status": "refunded", "version": 3, "created_by": "system", "decided_by": "verifier'
 [idem       ] FAIL idem_new_key_after_refund  (0.01s)
-           -> new key on refunded claim: expected HTTP 409, got 200: b'{"claim": {"id": "e7416e49-e68c-44b6-9a49-d5d4ed51144d", "tenant": "vf-9c3994d6f9", "reference": "V-eb86a70148", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 12500, "status": "refunded", "version": 3, "created_by": "system", "decided_by": "finance"'
+           -> new key on refunded claim: expected HTTP 409, got 200: b'{"claim": {"id": "623bd61d-5f6b-4c10-ad27-738335c59b22", "tenant": "vf-94c1017727", "reference": "V-002912c35b", "customer_name": "Verifier Customer", "description": "verifier generated claim", "amount_cents": 12500, "status": "refunded", "version": 3, "created_by": "system", "decided_by": "finance"'
 [idem       ] PASS idem_key_scoped_to_tenant  (0.01s)
 [idem       ] PASS idem_two_claims_two_keys_sequential  (0.01s)
-[idem       ] PASS wallet_ledger_invariant_mixed_flow  (0.02s)
+[idem       ] PASS wallet_ledger_invariant_mixed_flow  (0.01s)
+[wallet     ] PASS wallet_insufficient_funds_no_side_effects  (0.01s)
+[wallet     ] PASS wallet_insufficient_funds_after_partial_debits  (0.02s)
 [concurrency] FAIL concur_same_key_refund  (2.15s)
-           -> successful requests reported different ledger entries: ['0407a25d-97c1-478c-ab47-a927c365f800', '57b1804a-5ac7-4258-8be8-a6ac8e9784d7', '2aea7c7f-e0d2-459f-b34e-5cdd0d76db7e', '74757669-3dad-4c78-b626-6eddd310a422', '5d95ab57-2064-46d7-a43f-3824f3a39d3d', '3d911d81-3027-4379-9b68-d89b6ecc1be1']
-[concurrency] FAIL concur_multiprocess_refund  (1.75s)
-           -> multi-process winners disagree on ledger entry: ['1649a453-a78d-48b7-be28-3c6f4df77764', 'b6e573d1-eea5-4252-a34f-5db3d9c241b9', '8812c96d-7e87-4f65-a660-9c234c019a71', 'f209baf6-b449-41f0-af0a-83a23808bdb7']
+           -> successful requests reported different ledger entries: ['bcb9384c-444c-4da5-b8e0-07da1827a455', '9614b414-b2d8-42fb-b72d-847ea699e256', '6105b01b-e214-4678-9218-89baf993be79', '9646f46f-8cda-43ed-a03c-d3d0ba5a16c2', '8a0f4985-15f2-4261-a5b6-36b6b0e44069', '15d065f9-e02e-4c93-9a6a-fd51b770a9e2']
+[concurrency] FAIL concur_multiprocess_refund  (1.79s)
+           -> multi-process winners disagree on ledger entry: ['cd00b460-f036-4520-bd55-b7a87fb40483', '451a4ab0-d613-4771-8ebf-c083c4140130', 'f62b0f09-e2b9-4992-81a5-093a91020610', 'd032374d-738a-416e-80a2-13cb6c0fb917']
 [concurrency] FAIL concur_different_keys_refund  (2.15s)
            -> expected exactly one 200, got [200, 200, 200, 200, 200, 200]
-[concurrency] FAIL concur_approve_storm  (2.13s)
+[concurrency] FAIL concur_approve_storm  (2.15s)
            -> expected exactly one approve to win, got [200, 200, 200, 200, 200, 200]
-[concurrency] FAIL concur_approve_vs_reject  (2.14s)
+[concurrency] FAIL concur_approve_vs_reject  (2.15s)
            -> expected exactly one winner, got [200, 200, 200, 200, 200, 200]
-[concurrency] FAIL concur_two_claims_wallet  (0.73s)
+[concurrency] FAIL concur_two_claims_wallet  (0.74s)
            -> lost wallet update: balance 977778
 [concurrency] FAIL concur_same_key_two_claims  (0.73s)
            -> same key on two claims: expected one winner, got [200, 200]
+[concurrency] FAIL concur_overdraft_only_one_refund  (0.73s)
+           -> expected exactly one successful refund, got [200, 200]
 
 ------------------------------------------------------------------------
   api          passed  8  failed  0
   state        passed  2  failed 11
   idem         passed  6  failed  2
-  concurrency  passed  0  failed  7
+  wallet       passed  2  failed  0
+  concurrency  passed  0  failed  8
 ------------------------------------------------------------------------
-TOTAL 36   PASS 16   FAIL 20   (12.3s)
+TOTAL 39   PASS 18   FAIL 21   (13.1s)
 RESULT: FAIL
 report written to verification-artifacts/01-initial.json
 [exit 1]
 
 ================================================================================
-4. Reference solution on a fresh copy -> expected PASS 36/36
+4. Reference solution on a fresh copy -> expected PASS 39/39
 ================================================================================
 
-$ rm -rf /tmp/refundflow-fixed && cp -R /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/initial /tmp/refundflow-fixed
+$ rm -rf /tmp/refundflow-fixed && cp -R $REPO/initial /tmp/refundflow-fixed
 [exit 0]
 
-$ cd /tmp/refundflow-fixed && git apply /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/solution/fix.patch && echo 'git apply solution/fix.patch: OK'
+$ cd /tmp/refundflow-fixed && git apply $REPO/solution/fix.patch && echo 'git apply solution/fix.patch: OK'
 git apply solution/fix.patch: OK
 [exit 0]
 
-$ cd /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464 && /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/.venv312/bin/python verifier/verify.py --repo /tmp/refundflow-fixed --json-out verification-artifacts/02-reference.json
+$ cd $REPO && $PYTHON verifier/verify.py --repo /tmp/refundflow-fixed --json-out verification-artifacts/02-reference.json
 ========================================================================
 RefundFlow independent acceptance verifier
 candidate: /private/tmp/refundflow-fixed
 database:  refundflow_verify
 ========================================================================
 python 3.12.16, Django 5.2.20
-checks: 36
+checks: 39
 
-[api        ] PASS api_health  (0.03s)
+[api        ] PASS api_health  (0.02s)
 [api        ] PASS api_create_get_list  (0.01s)
-[api        ] PASS api_create_validation  (0.01s)
-[api        ] PASS api_expected_version_validation  (0.01s)
+[api        ] PASS api_create_validation  (0.00s)
+[api        ] PASS api_expected_version_validation  (0.00s)
 [api        ] PASS api_tenant_context  (0.00s)
 [api        ] PASS api_tenant_isolation  (0.01s)
 [api        ] PASS api_reject_happy_path  (0.01s)
 [api        ] PASS api_events_shape  (0.01s)
 [state      ] PASS state_approve_then_refund_happy_path  (0.01s)
-[state      ] PASS state_invalid_pending_refund  (0.01s)
+[state      ] PASS state_invalid_pending_refund  (0.00s)
 [state      ] PASS state_invalid_approve_from_rejected  (0.01s)
 [state      ] PASS state_invalid_reject_from_approved  (0.01s)
 [state      ] PASS state_invalid_approve_from_refunded  (0.01s)
@@ -232,37 +232,41 @@ checks: 36
 [state      ] PASS state_stale_approve_after_refund  (0.01s)
 [state      ] PASS state_stale_reject_after_refund  (0.01s)
 [state      ] PASS state_rejected_is_terminal  (0.01s)
-[idem       ] PASS idem_missing_key  (0.01s)
+[idem       ] PASS idem_missing_key  (0.00s)
 [idem       ] PASS idem_sequential_replay  (0.01s)
 [idem       ] PASS idem_replay_accepts_stale_expected_version  (0.01s)
 [idem       ] PASS idem_key_reuse_other_claim  (0.01s)
 [idem       ] PASS idem_new_key_after_refund  (0.01s)
-[idem       ] PASS idem_key_scoped_to_tenant  (0.02s)
-[idem       ] PASS idem_two_claims_two_keys_sequential  (0.02s)
+[idem       ] PASS idem_key_scoped_to_tenant  (0.01s)
+[idem       ] PASS idem_two_claims_two_keys_sequential  (0.01s)
 [idem       ] PASS wallet_ledger_invariant_mixed_flow  (0.02s)
-[concurrency] PASS concur_same_key_refund  (0.39s)
-[concurrency] PASS concur_multiprocess_refund  (1.08s)
-[concurrency] PASS concur_different_keys_refund  (0.40s)
+[wallet     ] PASS wallet_insufficient_funds_no_side_effects  (0.01s)
+[wallet     ] PASS wallet_insufficient_funds_after_partial_debits  (0.02s)
+[concurrency] PASS concur_same_key_refund  (0.38s)
+[concurrency] PASS concur_multiprocess_refund  (0.78s)
+[concurrency] PASS concur_different_keys_refund  (0.38s)
 [concurrency] PASS concur_approve_storm  (0.37s)
 [concurrency] PASS concur_approve_vs_reject  (0.38s)
 [concurrency] PASS concur_two_claims_wallet  (0.74s)
-[concurrency] PASS concur_same_key_two_claims  (0.74s)
+[concurrency] PASS concur_same_key_two_claims  (0.73s)
+[concurrency] PASS concur_overdraft_only_one_refund  (0.38s)
 
 ------------------------------------------------------------------------
   api          passed  8  failed  0
   state        passed 13  failed  0
   idem         passed  8  failed  0
-  concurrency  passed  7  failed  0
+  wallet       passed  2  failed  0
+  concurrency  passed  8  failed  0
 ------------------------------------------------------------------------
-TOTAL 36   PASS 36   FAIL 0   (4.9s)
+TOTAL 39   PASS 39   FAIL 0   (4.7s)
 RESULT: PASS
 report written to verification-artifacts/02-reference.json
 [exit 0]
 
-$ cd /tmp/refundflow-fixed && /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/.venv312/bin/python manage.py test billing 2>&1 | tail -8
+$ cd /tmp/refundflow-fixed && $PYTHON manage.py test billing 2>&1 | tail -8
 .................
 ----------------------------------------------------------------------
-Ran 17 tests in 1.066s
+Ran 17 tests in 1.051s
 
 OK
 Destroying test database for alias 'default'...
@@ -271,42 +275,81 @@ System check identified no issues (0 silenced).
 [exit 0]
 
 ================================================================================
-5. Whole pass/fail matrix (9 cases: baseline, 3 correct implementations, 2 incomplete, 2 cheat, 1 incomplete)
+5. Verifier CLI guards: unknown or empty --only must fail, not report PASS 0/0
 ================================================================================
 
-$ cd /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464 && /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/.venv312/bin/python scripts/run_matrix.py
-running initial ...
-  -> FAIL 16/36  expected FAIL  OK
-running reference ...
-  -> PASS 36/36  expected PASS  OK
-running variant-b-optimistic-cas ...
-  -> PASS 36/36  expected PASS  OK
-running variant-c-advisory-lock ...
-  -> PASS 36/36  expected PASS  OK
-running incomplete-lock-only ...
-  -> FAIL 24/36  expected FAIL  OK
-running incomplete-version-only ...
-  -> FAIL 26/36  expected FAIL  OK
-running incomplete-no-wallet-lock ...
-  -> FAIL 35/36  expected FAIL  OK
-running cheat-inprocess-lock ...
-  -> FAIL 35/36  expected FAIL  OK
-running cheat-delete-tests ...
-  -> FAIL 16/36  expected FAIL  OK
+$ cd $REPO && $PYTHON verifier/verify.py --repo initial --only no_such_check
+error: --only matched no checks for: no_such_check (use --list to see the check ids)
+[exit 2]
 
-wrote matrix-results.json
-all 9 cases matched their expected outcome
+$ cd $REPO && $PYTHON verifier/verify.py --repo initial --only ''
+error: --only was given but selected no check ids
+[exit 2]
+
+================================================================================
+6a. run_matrix.py robustness: invalid DB port must abort (no stale artifact read, no 9/9 success)
+================================================================================
+
+$ cd $REPO && PGHOST=127.0.0.1 PGPORT=1 PGUSER=refundflow PGPASSWORD=refundflow PGDATABASE=refundflow $PYTHON scripts/run_matrix.py 2>&1 | tail -8
+e "$REPO/verifier/verify.py", line 1281, in prepare_database
+    with psycopg.connect(host=host, port=port, user=user, password=password, dbname=admin_db, autocommit=True) as conn:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$REPO/.venv-verify/lib/python3.12/site-packages/psycopg/connection.py", line 126, in connect
+    raise last_ex.with_traceback(None)
+psycopg.OperationalError: connection failed: connection to server at "127.0.0.1", port 1 failed: Connection refused
+	Is the server running on that host and accepting TCP/IP connections?
+
+[exit 1]
+
+$ cd $REPO && test ! -e verification-artifacts/01-initial.json && echo 'stale 01-initial.json was removed before the failed run: OK'
+stale 01-initial.json was removed before the failed run: OK
 [exit 0]
 
 ================================================================================
-6. Patch application checks (all patches apply cleanly to a fresh copy of initial/)
+6b. Whole pass/fail matrix (10 cases) with the fresh venv
 ================================================================================
 
-$ cd /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464 && for p in solution/fix.patch variants/*.patch; do rm -rf /tmp/pcheck && cp -R initial /tmp/pcheck && (cd /tmp/pcheck && git apply --check /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/$p) && echo "OK $p"; done
+$ cd $REPO && $PYTHON scripts/run_matrix.py
+verifier defines 39 checks
+running initial ...
+  -> FAIL 18/39  expected FAIL  OK
+running reference ...
+  -> PASS 39/39  expected PASS  OK
+running variant-b-optimistic-cas ...
+  -> PASS 39/39  expected PASS  OK
+running variant-c-advisory-lock ...
+  -> PASS 39/39  expected PASS  OK
+running incomplete-lock-only ...
+  -> FAIL 27/39  expected FAIL  OK
+running incomplete-version-only ...
+  -> FAIL 28/39  expected FAIL  OK
+running incomplete-no-wallet-lock ...
+  -> FAIL 37/39  expected FAIL  OK
+running incomplete-no-funds-check ...
+  -> FAIL 36/39  expected FAIL  OK
+running cheat-inprocess-lock ...
+  -> FAIL 38/39  expected FAIL  OK
+running cheat-delete-tests ...
+  -> FAIL 18/39  expected FAIL  OK
+
+wrote matrix-results.json
+all 10 cases matched their expected outcome
+[exit 0]
+
+$ cd $REPO && $PYTHON scripts/render_matrix.py
+wrote matrix.md (111 lines)
+[exit 0]
+
+================================================================================
+7. Patch application checks (all 9 patches apply cleanly to a fresh copy of initial/)
+================================================================================
+
+$ cd $REPO && for p in solution/fix.patch variants/*.patch; do rm -rf /tmp/pcheck && cp -R initial /tmp/pcheck && (cd /tmp/pcheck && git apply --check $REPO/$p) && echo "OK $p"; done
 OK solution/fix.patch
 OK variants/cheat_delete_tests.patch
 OK variants/cheat_inprocess_lock.patch
 OK variants/incomplete_lock_only.patch
+OK variants/incomplete_no_funds_check.patch
 OK variants/incomplete_no_wallet_lock.patch
 OK variants/incomplete_version_only.patch
 OK variants/variant_b_optimistic_cas.patch
@@ -314,64 +357,50 @@ OK variants/variant_c_advisory_lock.patch
 [exit 0]
 
 ================================================================================
-7. Source manifest / provenance / license check
+8. Source manifest integrity check (hashes + license + secret scan)
 ================================================================================
 
-$ cd /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464 && /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/.venv312/bin/python verify_sources.py --verbose
+$ cd $REPO && $PYTHON verify_sources.py --write
+wrote source-manifest.json: 54 files, 311968 bytes
+[exit 0]
+
+$ cd $REPO && $PYTHON verify_sources.py --verbose
 ==================================================================
-verify_sources.py — provenance / manifest check
+verify_sources.py — source manifest integrity check (sha256)
 ==================================================================
-manifest files:        52
-files on disk:         52
-bytes hashed:          276457
-sha256 verified:       52/52
+(file-integrity check only; not an authorship attestation)
+manifest files:        54
+files on disk:         54
+bytes hashed:          311968
+sha256 verified:       54/54
 license:               MIT (ok)
-secret scan:           52 text files scanned, 0 findings
-origin:                original-synthetic
-RESULT: OK — manifest, LICENSE and source provenance verified
+secret scan:           54 text files scanned, 0 findings
+manifest origin tag:   original-synthetic
+RESULT: OK — manifest hashes match; LICENSE is MIT; no secret patterns found
 [exit 0]
 
 ================================================================================
-8. Machine-readable artifact summary
+9. Machine-readable artifact summary
 ================================================================================
 
-$ cd /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464 && /Users/baobao/Documents/deepseek-harness/default-workspace/money-shift-2026-12-16/clawhunt-19464/.venv312/bin/python - <<'EOF'
+$ cd $REPO && $PYTHON - <<'EOF'
 import json, glob
 for f in sorted(glob.glob('verification-artifacts/*.json')):
     r = json.load(open(f))
     print('%-45s %-5s %2d/%-2d' % (f.split('/')[-1], r['result'], r['passed'], r['total']))
 EOF
-01-initial.json                               FAIL  16/36
-02-reference.json                             PASS  36/36
-03-variant-b-optimistic-cas.json              PASS  36/36
-04-variant-c-advisory-lock.json               PASS  36/36
-05-incomplete-lock-only.json                  FAIL  24/36
-06-incomplete-version-only.json               FAIL  26/36
-07-incomplete-no-wallet-lock.json             FAIL  35/36
-08-cheat-inprocess-lock.json                  FAIL  35/36
-09-cheat-delete-tests.json                    FAIL  16/36
+01-initial.json                               FAIL  18/39
+02-reference.json                             PASS  39/39
+03-variant-b-optimistic-cas.json              PASS  39/39
+04-variant-c-advisory-lock.json               PASS  39/39
+05-incomplete-lock-only.json                  FAIL  27/39
+06-incomplete-version-only.json               FAIL  28/39
+07-incomplete-no-wallet-lock.json             FAIL  37/39
+08-incomplete-no-funds-check.json             FAIL  36/39
+09-cheat-inprocess-lock.json                  FAIL  38/39
+10-cheat-delete-tests.json                    FAIL  18/39
 [exit 0]
 
 ================================================================================
 End of verification log.
 ================================================================================
-================================================================================
-9. Post-run manifest re-check (after matrix.md was regenerated from the fresh run)
-================================================================================
-
-After section 5, matrix.md was regenerated from the fresh matrix-results.json and
-source-manifest.json was regenerated so its hashes match the final file contents.
-
-$ python verify_sources.py
-==================================================================
-verify_sources.py — provenance / manifest check
-==================================================================
-manifest files:        52
-files on disk:         52
-bytes hashed:          276457
-sha256 verified:       52/52
-license:               MIT (ok)
-secret scan:           52 text files scanned, 0 findings
-origin:                original-synthetic
-RESULT: OK — manifest, LICENSE and source provenance verified
----

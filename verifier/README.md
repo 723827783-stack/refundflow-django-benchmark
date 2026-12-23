@@ -37,8 +37,10 @@ Override the database name with `VERIFIER_DB_NAME` (default
 `refundflow_verify`; it is dropped and recreated on every run) and the
 maintenance database with `VERIFIER_ADMIN_DB` (default `postgres`).
 
-Exit code: `0` iff all 36 checks pass. The last lines report per-group totals
-and `RESULT: PASS|FAIL`.
+Exit code: `0` iff all 39 checks pass. The last lines report per-group totals
+and `RESULT: PASS|FAIL`. `--only` accepts check-id prefixes; if a prefix
+matches no check (or an empty value is given) the verifier exits `2` instead of
+silently reporting `PASS 0/0`.
 
 ## What it does to PostgreSQL
 
@@ -53,7 +55,7 @@ and `RESULT: PASS|FAIL`.
   `finally`); the multi-process check starts 4 fresh Python processes
   (`verifier/mp_worker.py`) that share only PostgreSQL.
 
-## Checks (36)
+## Checks (39)
 
 ### `api` — HTTP contract basics (8)
 
@@ -99,7 +101,14 @@ and `RESULT: PASS|FAIL`.
 | `idem_two_claims_two_keys_sequential` | two claims, two keys: 2 ledger rows, wallet = opening − a1 − a2 |
 | `wallet_ledger_invariant_mixed_flow` | mixed flow (refund, reject, approve-only): `balance == opening + Σ ledger` and equals refunded total |
 
-### `concurrency` — real races (7)
+### `wallet` — insufficient funds (2)
+
+| id | asserts |
+|---|---|
+| `wallet_insufficient_funds_no_side_effects` | a refund larger than the wallet balance → `409 insufficient_funds`; claim stays `approved` v2, no ledger row, no audit event, balance unchanged and `>= 0` |
+| `wallet_insufficient_funds_after_partial_debits` | after a 70 000 debit from 100 000: a 50 000 claim → 409 `insufficient_funds` (no side effects); a claim for exactly the remaining 30 000 succeeds → balance 0 |
+
+### `concurrency` — real races (8)
 
 | id | race | asserts |
 |---|---|---|
@@ -110,6 +119,7 @@ and `RESULT: PASS|FAIL`.
 | `concur_approve_vs_reject` | 3 approve + 3 reject threads, expected_version 1 | exactly one winner; final version 2; one of approved/rejected in audit |
 | `concur_two_claims_wallet` | 2 different claims of one tenant refunded at once | both 200; both debited (no lost wallet update); ledger 2; balance = opening − a1 − a2 |
 | `concur_same_key_two_claims` | same key on two approved claims at once | exactly one 200; loser 409; ledger 1; loser claim still approved v2; balance debited once |
+| `concur_overdraft_only_one_refund` | 2 claims of 60 000 racing for a 100 000 wallet | exactly one 200 and one 409 `insufficient_funds`; ledger 1; balance 40 000 (never negative); loser claim still approved v2; 1 refunded event |
 
 ## Tolerances (so different correct designs pass)
 
@@ -130,6 +140,6 @@ per check.
 
 ## Files
 
-* `verifier/verify.py` — harness, 36 checks, runner.
+* `verifier/verify.py` — harness, 39 checks, runner.
 * `verifier/mp_worker.py` — one-shot subprocess used by the multi-process race.
 * `verification-artifacts/*.json` — recorded results (see `../matrix.md`).
