@@ -18,13 +18,19 @@
     ],
     "reason": "source-manifest.json is the manifest itself; verification-log.txt, verification-artifacts/*.json and matrix-results.json are generated evidence reproducible via scripts/run_matrix.py; .git/.venv*/.pgdata/.scratch/__pycache__ are local environment artefacts."
   },
-  "file_count": 54,
-  "total_bytes": 312060,
+  "file_count": 55,
+  "total_bytes": 317409,
   "files": [
     {
       "path": ".gitignore",
       "sha256": "25ebaeffdfde2e51994517c12c6020a3991e6833da7c2ce46a7bef205bcf1886",
       "size": 138,
+      "role": "docs"
+    },
+    {
+      "path": "BUYER_START_HERE.md",
+      "sha256": "aebf1e8361173c4cdbbc2e717264d63c6e027ec284ceae26fcfe8b9b720ad880",
+      "size": 5349,
       "role": "docs"
     },
     {
